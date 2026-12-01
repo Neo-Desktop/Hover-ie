@@ -12,7 +12,7 @@
         this.world = world;
         this.craft = craft;
         this.time = 0;
-        this.cloakCover = document.getElementById("cloakOverlay") || document.createElement("div");
+        this.cloakCover = HoverEmbed.byId("cloakOverlay") || document.createElement("div");
         this.colors = {
             wall1: "#FFFF00",
             wall2: "#FFFFFF",

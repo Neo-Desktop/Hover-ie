@@ -5,6 +5,7 @@
 //	go run ./server              (from the project folder)
 //	go run ./server -addr :9000  (another port)
 //	go run ./server -dist        (the release build in dist/, made by tools/build)
+//	go run ./server -embed-origins https://example.com   (only that site can embed the game)
 //
 // Then open http://localhost:8080/ in a WebGL-capable browser.
 package main
@@ -24,6 +25,7 @@ func main() {
 	root := flag.String("root", "", "project folder holding index.html (default: found automatically)")
 	matchMinutes := flag.Int("match-minutes", 0, "multiplayer time limit in minutes (0 = play until a team takes every flag)")
 	release := flag.Bool("dist", false, "serve the release build in dist/ (made by tools/build) instead of the readable files")
+	embed := flag.String("embed-origins", "*", "origins whose pages can embed the game without an iframe (embed/hover-embed.js): \"*\" (all), \"\" (none) or a comma-separated list such as https://example.com")
 	scoresFile := flag.String("scores", "", "file for the classic-mode high scores (default: server/data/highscores.json in the project folder)")
 	flag.Parse()
 
@@ -72,7 +74,7 @@ func main() {
 		shown = "localhost" + shown
 	}
 	log.Printf("Hover! is running at http://%s/  (%s)", shown, files)
-	srv := &http.Server{Addr: *addr, Handler: logRequests(mux), ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: *addr, Handler: logRequests(allowEmbedding(mux, parseEmbedOrigins(*embed))), ReadHeaderTimeout: 10 * time.Second}
 	log.Fatal(srv.ListenAndServe())
 }
 

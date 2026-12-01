@@ -14,10 +14,11 @@
         modern: { width: 1220, height: 774 },
         retro: { width: 808, height: 652 }
     };
-    // Embedded on another site (embed/hover-embed.js adds ?embed=1): the frame already has the
-    // game's shape, so fill it exactly and drop the page footer (css/classic-menu.css).
-    var EMBEDDED = /[?&]embed=1\b/.test(window.location.search);
-    if (EMBEDDED) {
+    // Embedded in another site's page (embed/hover-embed.js; src/embed.js marks the game root
+    // with "hover-embedded"), or opened with ?embed=1: the element already has the game's shape, so
+    // fill it exactly and drop the page footer (css/classic-menu.css).
+    var EMBEDDED = HoverEmbed.active || /[?&]embed=1\b/.test(window.location.search);
+    if (EMBEDDED && !HoverEmbed.active) {
         document.documentElement.className += " hover-embedded";
     }
     // Leave a little room around the window, except when embedded.
@@ -40,7 +41,8 @@
         }
         var isRetro = $view.hasClass("retro");
         var size = isRetro ? SIZES.retro : SIZES.modern;
-        var scale = FILL * Math.min(window.innerWidth / size.width, window.innerHeight / size.height);
+        var area = HoverEmbed.viewport();
+        var scale = FILL * Math.min(area.width / size.width, area.height / size.height);
         var transform = "scale(" + scale + ")";
 
         $container.css({
@@ -108,7 +110,7 @@
 
     $(window).on("resize", scheduleFit);
     $(function () {
-        var main = document.getElementById("main");
+        var main = HoverEmbed.byId("main");
         if (main && window.MutationObserver) {
             // Only direct children: views are swapped in as children of #main (watching the whole
             // tree would fire every frame as the dashboard numbers change).

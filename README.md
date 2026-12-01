@@ -171,7 +171,8 @@ windows or on other computers on your network (use this computer's address inste
 
 ## Release build
 
-For putting the game online, `tools/build` turns the readable files into four, in `dist/`:
+For putting the game online, `tools/build` turns the readable files into four, in `dist/` (and
+writes `hover-embed.js`, the shrunk embed loader; see "Putting the game on another website"):
 
 | File | What |
 |---|---|
@@ -208,7 +209,8 @@ by hand from the Actions tab):
 1. checks and tests the server (`go vet`, `go test`);
 2. builds the server program for Windows, macOS (Intel and Apple silicon) and Linux (x64 and ARM);
 3. makes the release build (`tools/build`) and checks it: the four files, their fingerprinted
-   names, and that the server starts with them and sends them with the caching above;
+   names, and that the server starts with them and sends them with the caching above (and sends
+   the embed loader with its CORS headers);
 4. uploads `hover-release`: a folder ready to run anywhere, with the release build in `dist/`, the
    server programs, `index.html` and `scripts/mazes.js` (the server reads the mazes from it).
    Run the program for your system from inside it with `-dist`.
@@ -217,20 +219,19 @@ Pushing a tag such as `v1.0.0` also attaches that folder, zipped, to a GitHub re
 
 ## Putting the game on another website
 
-Host the game (this folder with its server, or any web server for single player) and add to the
-other site:
+Other websites can show the game in their own pages, without an iframe. Add the loader script
+from your game host and one element:
 
 ```html
 <script src="https://your-hover-host/embed/hover-embed.js" async></script>
-<div data-hover-game data-mode="classic" data-difficulty="expert"></div>
+<hover-game mode="classic" difficulty="expert"></hover-game>
 ```
 
-`data-mode` is `classic`, `modern`, `multiplayer` or `classic-multiplayer`; `data-difficulty`
-(classic only) is `beginner`, `intermediate` or `expert`; `data-width` sets the width (the height
-follows the game's shape). From script: `HoverGame.embed(element, { mode: "classic" })`. The game
-runs in a frame from its own host, so it can't clash with the other site. See
-<http://localhost:8080/embed/demo.html>. The game expects to be at the root of its host
-(it loads files like `/3d/...`), so give it its own domain or subdomain.
+The game runs in the element's shadow root, with its libraries in a private scope, so it does not
+clash with the page's own styles, element ids or scripts (such as the page's own jQuery). One game
+can run on a page. The server lets every website embed the game; `-embed-origins` limits that to
+the websites you name. Full instructions, options and limits: [docs/EMBEDDING.md](docs/EMBEDDING.md).
+Demo: <http://localhost:8080/embed/demo.html>.
 
 ## What's where
 
@@ -244,6 +245,7 @@ runs in a frame from its own host, so it can't clash with the other site. See
 | `scripts/mazes.js` | The three mazes and their texture schemes (data, already readable). |
 | `server/` | The Go server (its own Go module: `go.mod`, `go.sum`, `vendor/`, ready-built programs in `bin/`): `main.go` (start-up), `static.go` (file serving), `signalr.go` (SignalR 2 protocol), `hub.go` (multiplayer games), `api.go` (scoreboard and maze APIs), `mazes.go` (reads `scripts/mazes.js`). |
 | `src/pack.js` | Loads the release build's asset pack (see "Release build"); does nothing otherwise. |
+| `embed/hover-embed.js`, `src/embed.js` | Embedding the game in other websites' pages without an iframe: the loader those pages include, and the game's side of it (see [docs/EMBEDDING.md](docs/EMBEDDING.md)). `embed/demo.html` is a demo page. |
 | `tools/build/` | Makes the release build in `dist/` (its own Go module). `tools/render-music.sh` records the classic music sets. |
 | `css/`, `fonts/`, `Images/`, `3d/`, `sounds/` | Assets. (`ieflyout/` holds the original promo flyout, which this edition no longer shows.) |
 | `.github/workflows/build.yml` | The GitHub build (see "Continuous integration"). |

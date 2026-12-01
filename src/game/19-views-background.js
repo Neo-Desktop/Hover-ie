@@ -19,7 +19,7 @@
             this.starCenterX = 0.5;
             this.starCenterY = 0.25;
             this.starImg = Hover.images.star;
-            this.starsCanvas = document.getElementById("starsCanvas");
+            this.starsCanvas = HoverEmbed.byId("starsCanvas");
             this.render();
             // Empty handlers kept from the original.
             $(window).resize($.proxy(function () {

@@ -134,6 +134,10 @@ type releaseFiles struct {
 	dir string
 }
 
+// embedLoader is the release build's copy of embed/hover-embed.js. Its name has no fingerprint,
+// because other websites' pages name it; the server makes browsers check it on every visit.
+const embedLoader = "hover-embed.js"
+
 var fingerprintedFile = regexp.MustCompile(`^[a-z]+\.[0-9a-f]{12}\.(js|css|pack)$`)
 
 func (d releaseFiles) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -145,13 +149,18 @@ func (d releaseFiles) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "index.html"
 	}
-	if name != "index.html" && !fingerprintedFile.MatchString(name) {
+	// The embed loader keeps the address it has with the readable files (embed/hover-embed.js);
+	// the release build has it as hover-embed.js.
+	if name == "embed/hover-embed.js" {
+		name = embedLoader
+	}
+	if name != "index.html" && name != embedLoader && !fingerprintedFile.MatchString(name) {
 		http.NotFound(w, r)
 		return
 	}
 	file := filepath.Join(d.dir, name)
 	h := w.Header()
-	if name == "index.html" {
+	if name == "index.html" || name == embedLoader {
 		h.Set("Cache-Control", "no-cache")
 	} else {
 		h.Set("Cache-Control", "public, max-age=31536000, immutable")

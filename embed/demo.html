@@ -18,23 +18,26 @@
             overflow: auto
         }
 
-        .game {
+        hover-game {
             margin: 16px 0 40px
         }
     </style>
 </head>
 <body>
     <h1>Hover! on another page</h1>
-    <p>A page embeds the game with one script tag and a marked element:</p>
+    <p>A page embeds the game, without an iframe, with one script tag and one element:</p>
     <pre>&lt;script src="https://your-hover-host/embed/hover-embed.js" async&gt;&lt;/script&gt;
-&lt;div data-hover-game data-mode="classic" data-difficulty="expert"&gt;&lt;/div&gt;</pre>
+&lt;hover-game mode="classic" difficulty="expert"&gt;&lt;/hover-game&gt;</pre>
+    <p>Click the game to give it the keyboard. One game can run on a page.
+        Try <code>?mode=modern</code> or <code>?mode=multiplayer</code> on this page's address.</p>
 
-    <h2>Classic (Windows 95), Expert</h2>
-    <div class="game" data-hover-game data-mode="classic" data-difficulty="expert" data-width="760px"></div>
+    <div id="place"></div>
 
-    <h2>Modern (2013 3D look)</h2>
-    <div class="game" data-hover-game data-mode="modern"></div>
-
-    <script src="hover-embed.js" async></script>
+    <script src="hover-embed.js"></script>
+    <script>
+        // Reads the mode from this page's address, so one page can show each mode.
+        var mode = new URLSearchParams(location.search).get("mode") || "classic";
+        HoverGame.embed("#place", { mode: mode, difficulty: mode === "classic" ? "expert" : "", width: mode === "classic" ? "808px" : "100%" });
+    </script>
 </body>
 </html>
