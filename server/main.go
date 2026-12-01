@@ -11,8 +11,11 @@
 package main
 
 import (
+	"bufio"
+	"errors"
 	"flag"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -123,6 +126,18 @@ func (s *statusRecorder) WriteHeader(code int) {
 // Unwrap lets http.ResponseController and websocket hijacking reach the real writer.
 func (s *statusRecorder) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
+// Hijack lets the WebSocket upgrader (gorilla/websocket) take over the connection. Without it,
+// every multiplayer WebSocket answered 500 and SignalR fell back to long polling.
+func (s *statusRecorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	h, ok := s.ResponseWriter.(http.Hijacker)
+	if !ok {
+		return nil, nil, errors.New("hijacking is not supported")
+	}
+	s.status = http.StatusSwitchingProtocols
+	return h.Hijack()
+}
+
+// Flush sends buffered data to the client, if the real writer can do that.
 func (s *statusRecorder) Flush() {
 	if f, ok := s.ResponseWriter.(http.Flusher); ok {
 		f.Flush()
