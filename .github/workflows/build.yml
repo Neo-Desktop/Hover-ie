@@ -64,6 +64,7 @@ jobs:
           cd out/hover/dist
           ls -l
           test -f index.html
+          test -f hover-embed.js
           for kind in script.*.js style.*.css assets.*.pack; do
             set -- $kind
             [ $# -eq 1 ] && [ -f "$1" ] || { echo "expected one $kind"; exit 1; }
@@ -83,6 +84,9 @@ jobs:
           curl -fsS -H "Accept-Encoding: gzip" -D - -o /dev/null "http://127.0.0.1:8080/$script" | tee headers.txt
           grep -qi "^cache-control: public, max-age=31536000, immutable" headers.txt
           grep -qi "^content-encoding: gzip" headers.txt
+          # The embed loader, with the CORS headers that other websites' pages need.
+          curl -fsS -H "Origin: https://example.com" -D - -o /dev/null http://127.0.0.1:8080/embed/hover-embed.js | tee headers.txt
+          grep -qi "^access-control-allow-origin: \*" headers.txt
           rm headers.txt
 
       - uses: actions/upload-artifact@v4

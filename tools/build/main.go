@@ -6,6 +6,10 @@
 //	                           main menu's pictures inside (so the menu shows without waiting)
 //	assets.<fingerprint>.pack  every other picture, 3D model and sound the game loads, in one
 //	                           file (src/pack.js reads it)
+//	hover-embed.js             the embed loader (embed/hover-embed.js), shrunk; other websites'
+//	                           pages load it to show the game without an iframe
+//	                           (docs/EMBEDDING.md). The server also sends it as
+//	                           /embed/hover-embed.js.
 //
 // A fingerprint is the start of the file's SHA-256, so a changed file gets a new name: browsers
 // may keep the fingerprinted files for a year, and only index.html is checked each visit (the
@@ -195,6 +199,13 @@ func build(root, out string) error {
 	if err := writeFile(filepath.Join(out, "index.html"), []byte(html)); err != nil {
 		return err
 	}
+	loader, err := buildEmbedLoader(root)
+	if err != nil {
+		return err
+	}
+	if err := writeFile(filepath.Join(out, "hover-embed.js"), loader); err != nil {
+		return err
+	}
 	keep := map[string]bool{packName: true, styleName: true, scriptName: true}
 	for name := range previous {
 		keep[name] = true
@@ -206,6 +217,7 @@ func build(root, out string) error {
 	fmt.Printf("  %s  %8s  (%s compressed; %d scripts)\n", scriptName, size(len(script)), size(len(gzipped(script))), len(scripts))
 	fmt.Printf("  %s  %8s  (%s compressed; %d style sheets)\n", styleName, size(len(style)), size(len(gzipped(style))), len(sheets))
 	fmt.Printf("  %s  %8s  (%d files)\n", packName, size(len(pack)), len(packed))
+	fmt.Printf("  hover-embed.js  %8s\n", size(len(loader)))
 	return nil
 }
 
@@ -560,9 +572,41 @@ func buildJS(root string, scripts []string) ([]byte, error) {
 		}
 		out.Write(bytes.TrimRight(result.Code, "\n"))
 		out.WriteString("\n")
+		out.WriteString(embedSync)
 	}
 	return out.Bytes(), nil
 }
+
+// buildEmbedLoader shrinks the embed loader (embed/hover-embed.js). Its name has no
+// fingerprint, because other websites' pages name it.
+func buildEmbedLoader(root string) ([]byte, error) {
+	const name = "embed/hover-embed.js"
+	code, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(name)))
+	if err != nil {
+		return nil, err
+	}
+	result := api.Transform(string(code), api.TransformOptions{
+		Loader:            api.LoaderJS,
+		MinifyWhitespace:  true,
+		MinifyIdentifiers: true,
+		MinifySyntax:      true,
+		Target:            api.ES2017,
+		Sourcefile:        name,
+		LogLevel:          api.LogLevelSilent,
+		LegalComments:     api.LegalCommentsInline,
+		Charset:           api.CharsetUTF8,
+	})
+	if err := messages(name, result.Errors, nil); err != nil {
+		return nil, err
+	}
+	return result.Code, nil
+}
+
+// embedSync goes after each script in the combined script. On the game's own page it does
+// nothing. When embed/hover-embed.js runs the game in another website's page, it defines
+// __hoverEmbedSync, which copies the globals that the libraries just made (jQuery, _, ...) into
+// the game's private scope (see embed/hover-embed.js and docs/EMBEDDING.md).
+const embedSync = ";typeof __hoverEmbedSync==\"function\"&&__hoverEmbedSync();\n"
 
 func messages(what string, errs, warnings []api.Message) error {
 	for _, w := range warnings {

@@ -274,7 +274,7 @@ Statistics.prototype.output = function (top) {
         this.el.style.left = "0";
         this.el.style.zIndex = "1000";
         this.el.style.color = "#FFFFFF";
-        document.body.appendChild(this.el);
+        HoverEmbed.body().appendChild(this.el);
     }
     this.el.innerHTML = html + "</table>";
 };

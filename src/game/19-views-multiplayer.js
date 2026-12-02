@@ -87,9 +87,8 @@
 
         /** Shareable link to this game ("#mp/<id>" route). */
         getGameUrl: function () {
-            var location = window.location,
-                url = location.protocol + "//" + location.host + "/#mp/" + this.gameId;
-            return url;
+            // This edition: the game's own host, also when the game is embedded in another page.
+            return HoverEmbed.base + "#mp/" + this.gameId;
         },
 
         /** Hover highlight on the player-count meter, snapped to quarters. */

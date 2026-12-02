@@ -17,10 +17,25 @@
 // With the readable files (no HOVER_PACK) it does nothing: HoverPack.ready is true from the start
 // and every address is used as it is.
 //
+// Embedded in another website's page (window.HOVER_EMBED, see src/embed.js), the page's address
+// is not the game's, so a relative address such as "Images/ui/sprite.png" would load from the
+// other website. Then this file also sends the game's files to the game's host
+// (HOVER_EMBED.base): the pack itself, and every address that is not in the pack but starts with
+// one of the game's folders (GAME_FOLDERS). Pictures from the game's host get crossOrigin
+// "anonymous", so that WebGL can use them (the server sends the CORS headers for this).
+//
 // Pack layout: "HOVERPAK", a 4-byte little-endian length, a JSON list of
 // [path (lower case), offset, length, type] (offsets count from the end of the list), the files.
 (function (window, document) {
     var config = window.HOVER_PACK;
+    var embed = window.HOVER_EMBED && window.HOVER_EMBED.root ? window.HOVER_EMBED : null;
+    var base = embed ? String(embed.base || "") : "";
+    if (base && base.charAt(base.length - 1) !== "/") {
+        base += "/";
+    }
+    // The top folders of the game's files (lower case). Embedded, addresses in them load from the
+    // game's host.
+    var GAME_FOLDERS = { images: 1, "3d": 1, sounds: 1, fonts: 1, css: 1, scripts: 1, src: 1 };
     var readyCallbacks = [];
     var progressCallbacks = [];
 
@@ -49,12 +64,12 @@
             progressCallbacks.push(callback);
         }
     };
-    if (!config) {
+    if (!config && !embed) {
         return;
     }
 
     var MAGIC = "HOVERPAK";
-    var inline = config.inline || {};
+    var inline = (config && config.inline) || {};
     var files = null; // lower-case path -> { start, length, type, url }
     var pack = null; // the downloaded pack (a Blob; files are slices of it, never copies)
 
@@ -63,7 +78,7 @@
         if (typeof address !== "string" || address === "") {
             return null;
         }
-        var origin = location.protocol + "//" + location.host;
+        var origin = embed ? base : location.protocol + "//" + location.host;
         if (address.indexOf(origin) === 0) {
             address = address.substring(origin.length);
         }
@@ -78,6 +93,10 @@
         return address.toLowerCase();
     }
 
+    /**
+     * Gives the address to load for a file address: a packed file's blob: (or data:) address;
+     * embedded, the address on the game's host for a file of the game; else the same address.
+     */
     function resolve(address) {
         var path = packPath(address);
         if (path === null) {
@@ -88,7 +107,7 @@
         }
         var file = files && files.hasOwnProperty(path) ? files[path] : null;
         if (!file) {
-            return address;
+            return embed ? rebase(address, path) : address;
         }
         if (!file.url) {
             file.url = URL.createObjectURL(pack.slice(file.start, file.start + file.length, file.type));
@@ -97,8 +116,28 @@
     }
     HoverPack.url = resolve;
 
+    /**
+     * Embedded: gives the address on the game's host for an address in one of the game's
+     * folders (path is its pack name), else the address as it is.
+     */
+    function rebase(address, path) {
+        if (address.indexOf(base) === 0) {
+            return address;
+        }
+        if (!GAME_FOLDERS.hasOwnProperty(path.split("/")[0])) {
+            return address;
+        }
+        return base + address.replace(/^(\.?\/)+/, "");
+    }
+
+    /** True for an address on another website than this page (the game's host when embedded). */
+    function isOtherSite(address) {
+        return /^https?:\/\//i.test(address) && address.indexOf(location.protocol + "//" + location.host + "/") !== 0;
+    }
+
     // --- Point the browser's loaders at the pack ----------------------------------------------
 
+    /** Makes the src property of one kind of element load its file through resolve(). */
     function patchSrc(proto) {
         var property = proto && Object.getOwnPropertyDescriptor(proto, "src");
         if (!property || !property.set) {
@@ -109,7 +148,11 @@
             enumerable: property.enumerable,
             get: property.get,
             set: function (value) {
-                property.set.call(this, resolve(value));
+                var resolved = resolve(value);
+                if (embed && resolved !== value && isOtherSite(resolved) && "crossOrigin" in this && this.crossOrigin === null) {
+                    this.crossOrigin = "anonymous";
+                }
+                property.set.call(this, resolved);
             }
         });
     }
@@ -118,9 +161,14 @@
     patchSrc(window.HTMLSourceElement && HTMLSourceElement.prototype);
 
     var setAttribute = Element.prototype.setAttribute;
+    /** Sends a src attribute through resolve(); other attributes are set as they are. */
     Element.prototype.setAttribute = function (name, value) {
         if (String(name).toLowerCase() === "src") {
-            value = resolve(String(value));
+            var given = String(value);
+            value = resolve(given);
+            if (embed && value !== given && isOtherSite(value) && "crossOrigin" in this && this.crossOrigin === null) {
+                this.crossOrigin = "anonymous";
+            }
         }
         return setAttribute.call(this, name, value);
     };
@@ -128,6 +176,7 @@
     // new Audio(file) sets its file without going through the src property.
     var NativeAudio = window.Audio;
     if (NativeAudio) {
+        /** Makes an <audio> element for a file, through resolve(). */
         var PackAudio = function (file) {
             var audio = new NativeAudio();
             audio.preload = "auto";
@@ -142,20 +191,28 @@
 
     // jQuery's $.ajax (sets.json) and three.js's JSONLoader (the 3D models).
     var open = XMLHttpRequest.prototype.open;
+    /** Opens a request at the address that resolve() gives. */
     XMLHttpRequest.prototype.open = function (method, address) {
         var args = Array.prototype.slice.call(arguments);
         args[1] = resolve(address);
         return open.apply(this, args);
     };
 
+    if (!config) {
+        // Embedded with the readable files: only the addresses change.
+        return;
+    }
+
     // --- Download ----------------------------------------------------------------------------
 
+    /** Tells every progress listener how much of the pack has arrived. */
     function progress() {
         for (var i = 0; i < progressCallbacks.length; i++) {
             progressCallbacks[i](HoverPack.loaded, HoverPack.total);
         }
     }
 
+    /** Reads the pack's file list, then marks the pack ready and calls the waiting callbacks. */
     function finish(blob, list, dataStart) {
         files = {};
         for (var i = 0; i < list.length; i++) {
@@ -166,7 +223,7 @@
         HoverPack.ready = true;
         HoverPack.loaded = HoverPack.total;
         progress();
-        var root = document.documentElement;
+        var root = embed ? embed.root : document.documentElement;
         for (var name in config.css || {}) {
             if (config.css.hasOwnProperty(name)) {
                 root.style.setProperty(name, 'url("' + resolve(config.css[name]) + '")');
@@ -179,6 +236,7 @@
         }
     }
 
+    /** Reads part of the pack as text or bytes, then calls done (or failed). */
     function read(blob, asText, done, failed) {
         var reader = new FileReader();
         reader.onload = function () {
@@ -194,6 +252,7 @@
 
     var attempts = 0;
 
+    /** Downloads the pack; tries again later if that fails. */
     function download() {
         attempts++;
         var failed = function (why) {
@@ -203,7 +262,7 @@
             setTimeout(download, Math.min(30000, 1000 * Math.pow(2, attempts)));
         };
         var xhr = new XMLHttpRequest();
-        open.call(xhr, "GET", config.url, true);
+        open.call(xhr, "GET", embed ? base + config.url : config.url, true);
         xhr.responseType = "blob";
         xhr.onprogress = function (event) {
             HoverPack.loaded = event.loaded;

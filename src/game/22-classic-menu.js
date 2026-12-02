@@ -158,7 +158,7 @@
     function classicApi(action, body, done, fail) {
         $.ajax({
             type: body ? "POST" : "GET",
-            url: "/api/classic/" + action,
+            url: HoverEmbed.url("/api/classic/" + action),
             data: body ? JSON.stringify(body) : undefined,
             contentType: "application/json",
             dataType: "json",
@@ -1331,7 +1331,7 @@
 
     ClassicMenu.prototype.fullScreen = function () {
         var doc = document,
-            root = doc.documentElement;
+            root = HoverEmbed.fullScreenElement();
         var isFull = doc.fullscreenElement || doc.webkitFullscreenElement;
         if (isFull) {
             (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc);
@@ -1537,7 +1537,7 @@
     };
 
     $(function () {
-        var main = document.getElementById("main");
+        var main = HoverEmbed.byId("main");
         if (main && window.MutationObserver) {
             // Views are swapped in as direct children of #main.
             new MutationObserver(function () {

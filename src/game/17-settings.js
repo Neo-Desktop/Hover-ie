@@ -107,8 +107,9 @@
         }
     };
     // Multiplayer (SignalR) server. Originally hard-coded to "http://hovermp.azurewebsites.net/";
-    // this project ships its own multiplayer server, so the page's own origin is used instead.
-    Hover.settings.gameServerUrl = window.location.protocol + "//" + window.location.host + "/";
+    // this project ships its own multiplayer server, so the game's own host is used instead (the
+    // page's own origin, or the game's host when the game is embedded in another site's page).
+    Hover.settings.gameServerUrl = HoverEmbed.base;
     var hyperColorEnabled = Hover.settings.getBoolOrDefault("hyperColorEnabled", false);
 })(jQuery, Hover);
 
@@ -159,6 +160,8 @@
         detectScreen: false,
         detectPlugins: false
     });
+    // This edition: embedded in another page, Detectizr's classes go on the game root (src/embed.js).
+    HoverEmbed.moveLibraryClasses();
     Hover.supports3d = Modernizr.webgl && canCreateWebGLContext();
     var supportsTransforms3d = Modernizr.csstransforms3d || "PointerEvent" in window,
         meetsRequirements = Modernizr.canvas && Modernizr.audio && Modernizr.video && Modernizr.csstransforms && supportsTransforms3d && Hover.supports3d,

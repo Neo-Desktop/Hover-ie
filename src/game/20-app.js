@@ -559,7 +559,9 @@
     SignalRClient.prototype.connect = function (onConnected, onFailure) {
         var self = this,
             startHub = function () {
-                $.connection.hub.start().done(function () {
+                // This edition: embedded in another site's page, the hub is on another site; it
+                // needs no cookies, so the requests go without them (simpler CORS).
+                $.connection.hub.start(HoverEmbed.active ? { withCredentials: false } : {}).done(function () {
                     self.started = true;
                     onConnected();
                 }).fail(function (error) {
@@ -571,7 +573,10 @@
             setTimeout(onConnected, 0);
         } else if ($.connection.hub.url !== hubUrl) {
             // First connection: load the server-generated hub proxy script (<server>/signalr/hubs).
-            $.getScript(hubUrl + "/hubs").done(function (script, textStatus) {
+            // This edition: the hub script looks for jQuery on the window. Embedded in another
+            // site's page, the game's jQuery is not there (src/embed.js), so lend it for this load.
+            var giveBack = HoverEmbed.lendGlobal("jQuery", $);
+            $.getScript(hubUrl + "/hubs").always(giveBack).done(function (script, textStatus) {
                 $.connection.hub.url = hubUrl;
                 self.attachHubListeners();
                 startHub();
@@ -729,6 +734,12 @@
             Hover.backgroundView = new Hover.views.BackgroundView;
             // The original also started the "Rethink IE" promo flyout here
             // (Hover.ieFlyoutView = new Hover.views.IEFlyoutView); it has been removed.
+        }
+        // This edition: embedded in another site's page, the game keeps its route ("#retro") to
+        // itself, so that it does not change that page's address (src/embed.js).
+        if (HoverEmbed.location) {
+            Backbone.history.location = HoverEmbed.location;
+            Backbone.history.history = null;
         }
         Backbone.history.start();
         Hover.analytics.start();

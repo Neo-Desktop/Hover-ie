@@ -26,6 +26,7 @@ func TestReleaseFilesCaching(t *testing.T) {
 	write("script.0123456789ab.js.gz", gz.Bytes())
 	write("assets.0123456789ab.pack", []byte("HOVERPAK"))
 	write("notes.txt", []byte("not served"))
+	write("hover-embed.js", []byte("var embed=1;"))
 	h := releaseFiles{dir: dir}
 
 	get := func(target, encoding string) *httptest.ResponseRecorder {
@@ -53,6 +54,11 @@ func TestReleaseFilesCaching(t *testing.T) {
 	}
 	if rec := get("/assets.0123456789ab.pack", ""); rec.Code != 200 || rec.Header().Get("Content-Type") != "application/octet-stream" {
 		t.Errorf("pack: %d %q", rec.Code, rec.Header().Get("Content-Type"))
+	}
+	for _, target := range []string{"/embed/hover-embed.js", "/hover-embed.js"} {
+		if rec := get(target, "gzip"); rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-cache" || rec.Body.String() != "var embed=1;" {
+			t.Errorf("%s: %d %q", target, rec.Code, rec.Header().Get("Cache-Control"))
+		}
 	}
 	for _, target := range []string{"/notes.txt", "/script.0123456789ab.js.gz", "/../index.html", "/src/pack.js"} {
 		if rec := get(target, ""); rec.Code != 404 && target != "/../index.html" {
