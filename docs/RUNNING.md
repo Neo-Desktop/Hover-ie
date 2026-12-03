@@ -65,10 +65,22 @@ this.
   start-up room. Multiplayer opens on the create screen and makes a classic-look game.
 - **Back** goes back to the two buttons.
 
-The page footer links to the source at <https://github.com/Neo-Desktop/hover>. The link shows the
-GitHub mark and "Neo-Desktop/hover". The mark is the GitHub Octicons "mark-github" (MIT licence).
-This edition removes the "a collaboration with Internet Explorer" badge and the Microsoft
-copyright, privacy and terms links of the 2013 site.
+The home screen links to the source at <https://github.com/Neo-Desktop/Hover-ie>. The link is
+in the top-right corner of the "HOVER!" logo, in the location of the 2013 Tweet and Share links.
+The link shows:
+
+- The GitHub mark and the name of the repository.
+- The number of stars and the number of forks of the repository.
+
+The browser gets the two numbers from the public GitHub API (`api.github.com`). Thus the numbers
+also show in the single-player build on GitHub Pages. The browser keeps the numbers in
+`localStorage` for one hour. This keeps the page below the API limit of 60 requests each hour.
+If the request fails (for example, the computer is offline or the limit is reached), the page
+shows the last numbers that it kept. If the page has no numbers, it shows only the name.
+
+The icons are the GitHub Octicons "mark-github", "star" and "repo-forked" (MIT licence). This
+edition removes the Tweet and Share links. It also removes the "a collaboration with Internet
+Explorer" badge and the Microsoft copyright, privacy and terms links of the 2013 site.
 
 ## 6. Procedure: play a multiplayer game
 

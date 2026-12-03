@@ -16,7 +16,7 @@
     };
     // Embedded in another site's page (embed/hover-embed.js; src/embed.js marks the game root
     // with "hover-embedded"), or opened with ?embed=1: the element already has the game's shape, so
-    // fill it exactly and drop the page footer (css/classic-menu.css).
+    // fill it exactly.
     var EMBEDDED = HoverEmbed.active || /[?&]embed=1\b/.test(window.location.search);
     if (EMBEDDED && !HoverEmbed.active) {
         document.documentElement.className += " hover-embedded";
