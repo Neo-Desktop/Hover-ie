@@ -1,0 +1,13 @@
+# Files that the container image build does not need (docs/DOCKER.md).
+.git
+.github
+dist
+out
+server/bin
+server/data
+mt32roms
+*.sf2
+*.dls
+*:Zone.Identifier
+Dockerfile
+.dockerignore

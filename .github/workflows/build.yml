@@ -95,6 +95,28 @@ jobs:
           path: out/hover
           if-no-files-found: error
 
+  container:
+    # Builds the container image (Dockerfile, docs/DOCKER.md), starts it and waits for its health
+    # check. The image is not published.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container image
+        run: docker build -t hover-server:ci .
+      - name: Start the image and check it
+        run: |
+          set -e
+          docker run -d --name hover -p 127.0.0.1:8080:8080 hover-server:ci
+          for i in $(seq 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' hover)
+            [ "$status" = healthy ] && break
+            sleep 2
+          done
+          docker ps -a
+          [ "$status" = healthy ] || { docker logs hover; exit 1; }
+          curl -fsS http://127.0.0.1:8080/ -o /dev/null
+          docker stop hover
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build

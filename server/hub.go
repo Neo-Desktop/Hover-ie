@@ -34,10 +34,22 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 )
 
 // classicProfileID is Profiles.Classic.id in src/game/11-game.js.
 const classicProfileID = 4
+
+// Limits on what one client can make the hub keep or send on (docs/SERVER.md, "Limits").
+const (
+	maxGames            = 500             // games open at one time
+	gamesPerConnection  = 3               // games one connection can create in createWindow
+	createWindow        = time.Minute     // the time for gamesPerConnection
+	emptyGameLifetime   = 2 * time.Minute // a game that nobody joined is removed after this time
+	maxPlayerNameLength = 26              // characters in a player name (as in classic mode)
+	maxRelayBytes       = 8 << 10         // the arguments of one call that the hub sends to other players
+	maxStateKeys        = 64              // fields in one craft state
+)
 
 type player struct {
 	connID   string
@@ -76,6 +88,7 @@ type game struct {
 	pods      []*podState
 	classic   bool // played in the classic (Windows 95) look; added in this edition
 	startTmr  *time.Timer
+	recorded  bool // the game's best time is in the high scores
 }
 
 type hoverHub struct {
@@ -89,6 +102,7 @@ type hoverHub struct {
 	rnd    *rand.Rand
 
 	highScores []highScore
+	creations  map[string][]time.Time // the times each connection created a game, in createWindow
 }
 
 type highScore struct {
@@ -97,12 +111,14 @@ type highScore struct {
 	Seconds int    `json:"seconds"`
 }
 
+// newHoverHub makes the multiplayer hub for the mazes, with a match time limit (0 = none).
 func newHoverHub(mazes *mazeData, matchLimit time.Duration) *hoverHub {
 	return &hoverHub{
 		mazes:      mazes,
 		matchLimit: matchLimit,
 		games:      map[int]*game{},
 		byConn:     map[string]*game{},
+		creations:  map[string][]time.Time{},
 		rnd:        rand.New(rand.NewSource(time.Now().UnixNano())),
 	}
 }
@@ -119,6 +135,9 @@ func (h *hoverHub) invoke(connID, method string, args []json.RawMessage) (any, e
 		if err := decodeArgs(args, &mazeID, &numFlags, &perTeam, &classic); err != nil {
 			return nil, err
 		}
+		if !h.allowCreate(connID, time.Now()) {
+			return nil, errors.New("too many games")
+		}
 		return h.createGame(mazeID, numFlags, perTeam, classic)
 	case "join":
 		var gameID, profile int
@@ -126,16 +145,25 @@ func (h *hoverHub) invoke(connID, method string, args []json.RawMessage) (any, e
 		if err := decodeArgs(args, &gameID, &profile, &name); err != nil {
 			return nil, err
 		}
-		return nil, h.join(connID, gameID, profile, name)
+		return nil, h.join(connID, gameID, profile, cleanPlayerName(name))
 	case "spawnme":
 		return nil, h.spawnMe(connID)
 	case "setcraftstate":
 		var state map[string]any
+		if argsSize(args) > maxRelayBytes {
+			return nil, errors.New("craft state too large")
+		}
 		if err := decodeArgs(args, &state); err != nil {
 			return nil, err
 		}
+		if len(state) > maxStateKeys {
+			return nil, errors.New("craft state too large")
+		}
 		return h.setCraftState(connID, state)
 	case "sendcollision":
+		if argsSize(args) > maxRelayBytes {
+			return nil, errors.New("collision too large")
+		}
 		var c map[string]any
 		if err := decodeArgs(args, &c); err != nil {
 			return nil, err
@@ -179,6 +207,28 @@ func (h *hoverHub) invoke(connID, method string, args []json.RawMessage) (any, e
 	return nil, fmt.Errorf("'%s' method could not be resolved.", method)
 }
 
+// allowCreate tells if a connection can create one more game now: the server has fewer than
+// maxGames games, and the connection created fewer than gamesPerConnection in createWindow.
+func (h *hoverHub) allowCreate(connID string, now time.Time) bool {
+	h.removeStaleGames()
+	if len(h.games) >= maxGames {
+		return false
+	}
+	recent := h.creations[connID][:0]
+	for _, t := range h.creations[connID] {
+		if now.Sub(t) < createWindow {
+			recent = append(recent, t)
+		}
+	}
+	if len(recent) >= gamesPerConnection {
+		h.creations[connID] = recent
+		return false
+	}
+	h.creations[connID] = append(recent, now)
+	return true
+}
+
+// createGame makes a game in a maze, places its flags and pods, and returns its id.
 func (h *hoverHub) createGame(mazeID, numFlags, perTeam int, classic bool) (int, error) {
 	m := h.mazes.mazes[mazeID]
 	if m == nil {
@@ -224,6 +274,8 @@ func (h *hoverHub) createGame(mazeID, numFlags, perTeam int, classic bool) (int,
 	return id, nil
 }
 
+// join puts a connection's player in a game, on the team with fewer players, and starts loading
+// the maze when the game is full.
 func (h *hoverHub) join(connID string, gameID, profile int, name string) error {
 	g := h.games[gameID]
 	if g == nil {
@@ -274,6 +326,7 @@ func (h *hoverHub) join(connID string, gameID, profile int, name string) error {
 	return nil
 }
 
+// teamCounts returns the number of players on each team.
 func (g *game) teamCounts() (red, blue int) {
 	for _, p := range g.players {
 		if p.team == "Red" {
@@ -285,6 +338,7 @@ func (g *game) teamCounts() (red, blue int) {
 	return
 }
 
+// sendWaitingUpdate tells each player in a game who has joined.
 func (h *hoverHub) sendWaitingUpdate(g *game) {
 	names := make([]any, 0, len(g.players))
 	for _, p := range g.players {
@@ -300,6 +354,8 @@ func (h *hoverHub) sendWaitingUpdate(g *game) {
 	}
 }
 
+// spawnMe sends a player's start point, the flags and the pods, and starts the game when every
+// player has spawned.
 func (h *hoverHub) spawnMe(connID string) error {
 	g := h.byConn[connID]
 	if g == nil {
@@ -359,6 +415,7 @@ func (h *hoverHub) spawnMe(connID string) error {
 	return nil
 }
 
+// startGame starts a game's clock and tells each player.
 func (h *hoverHub) startGame(g *game) {
 	if g.started {
 		return
@@ -386,6 +443,7 @@ func (g *game) endTimeValue() any {
 	return g.endTime.UTC().Format(time.RFC3339)
 }
 
+// player returns the game's player of a connection, or nil.
 func (g *game) player(connID string) *player {
 	for _, p := range g.players {
 		if p.connID == connID {
@@ -404,8 +462,10 @@ func (h *hoverHub) setCraftState(connID string, state map[string]any) ([]map[str
 	}
 	if p := g.player(connID); p != nil {
 		p.state = state
-		if n, ok := state["Name"].(string); ok && n != "" {
-			p.name = n
+		if n, ok := state["Name"].(string); ok {
+			if n = cleanPlayerName(n); n != "" {
+				p.name = n
+			}
 		}
 		if c, ok := state["CapturedFlags"].(float64); ok {
 			p.captured = int(c)
@@ -435,6 +495,9 @@ func (h *hoverHub) relay(connID, clientMethod string, args []json.RawMessage) er
 	if g == nil {
 		return errors.New("not in a game")
 	}
+	if argsSize(args) > maxRelayBytes {
+		return errors.New("call too large")
+	}
 	out := make([]any, len(args))
 	for i, a := range args {
 		out[i] = a
@@ -447,6 +510,7 @@ func (h *hoverHub) relay(connID, clientMethod string, args []json.RawMessage) er
 	return nil
 }
 
+// flagChange records that a flag was taken or returned, and tells the other players.
 func (h *hoverHub) flagChange(connID string, args []json.RawMessage, captured bool) error {
 	var pos netVector
 	if err := decodeArgs(args, &pos); err != nil {
@@ -471,7 +535,13 @@ func (h *hoverHub) flagChange(connID string, args []json.RawMessage, captured bo
 
 // maybeRecordHighScore remembers how fast a team took all the other team's flags, for the
 // scoreboard (estimate: the original's high-score rules are unknown).
+//
+// The client reports the captures, so the server accepts a time only from a started game, and
+// only once for each game. The table is in memory only.
 func (h *hoverHub) maybeRecordHighScore(g *game, p *player) {
+	if !g.started || g.recorded {
+		return
+	}
 	enemy := "BLUE"
 	if p.team == "Blue" {
 		enemy = "RED"
@@ -481,6 +551,7 @@ func (h *hoverHub) maybeRecordHighScore(g *game, p *player) {
 			return
 		}
 	}
+	g.recorded = true
 	secs := int(time.Since(g.startedAt).Seconds())
 	h.highScores = append(h.highScores, highScore{Name: p.name, Flags: g.numFlags, Seconds: secs})
 	if len(h.highScores) > 10 {
@@ -488,6 +559,7 @@ func (h *hoverHub) maybeRecordHighScore(g *game, p *player) {
 	}
 }
 
+// nearestFlag returns the game's flag nearest to pos, or nil when none is within 256 units.
 func nearestFlag(g *game, pos netVector) *flagState {
 	var best *flagState
 	bestDist := math.MaxFloat64
@@ -503,6 +575,7 @@ func nearestFlag(g *game, pos netVector) *flagState {
 	return best
 }
 
+// nearestPod returns the active pod nearest to pos, or nil when none is within 256 units.
 func nearestPod(g *game, pos netVector) *podState {
 	var best *podState
 	bestDist := math.MaxFloat64
@@ -518,6 +591,7 @@ func nearestPod(g *game, pos netVector) *podState {
 	return best
 }
 
+// sameGame tells if two connections play in the same game.
 func (h *hoverHub) sameGame(a, b string) bool {
 	g := h.byConn[a]
 	return g != nil && g == h.byConn[b]
@@ -528,8 +602,10 @@ func (h *hoverHub) disconnected(connID string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.leave(connID)
+	delete(h.creations, connID)
 }
 
+// leave removes a connection's player from its game. A game with no players closes.
 func (h *hoverHub) leave(connID string) {
 	g := h.byConn[connID]
 	if g == nil {
@@ -579,10 +655,15 @@ func (h *hoverHub) leave(connID string) {
 	}
 }
 
-// removeStaleGames drops games that never filled up within an hour.
+// removeStaleGames drops games that nobody joined within emptyGameLifetime, and games that never
+// filled up within an hour.
 func (h *hoverHub) removeStaleGames() {
 	for id, g := range h.games {
-		if !g.full && time.Since(g.created) > time.Hour {
+		age := time.Since(g.created)
+		if (len(g.players) == 0 && age > emptyGameLifetime) || (!g.full && age > time.Hour) {
+			if g.startTmr != nil {
+				g.startTmr.Stop()
+			}
 			for _, p := range g.players {
 				delete(h.byConn, p.connID)
 			}
@@ -640,4 +721,30 @@ func decodeArgs(args []json.RawMessage, into ...any) error {
 		}
 	}
 	return nil
+}
+
+// argsSize returns the total size in bytes of a call's arguments, as the client sent them.
+func argsSize(args []json.RawMessage) int {
+	n := 0
+	for _, a := range args {
+		n += len(a)
+	}
+	return n
+}
+
+// cleanPlayerName keeps the first maxPlayerNameLength printable characters of a name, without
+// spaces at the start and the end.
+func cleanPlayerName(name string) string {
+	var b strings.Builder
+	n := 0
+	for _, r := range strings.TrimSpace(name) {
+		if n == maxPlayerNameLength {
+			break
+		}
+		if unicode.IsPrint(r) {
+			b.WriteRune(r)
+			n++
+		}
+	}
+	return strings.TrimSpace(b.String())
 }

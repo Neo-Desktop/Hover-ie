@@ -19,14 +19,15 @@ Microsoft and Dan Church. This repository brings it back to life:
 
 ## Quick start
 
-With Go 1.22 or later (no internet needed):
+With Go 1.25 or later (no internet needed):
 
 ```sh
 cd server && go run . -root ..
 ```
 
 Then open <http://localhost:8080/>. For classic mode, open <http://localhost:8080/classic>.
-Ready-built server programs for Windows, macOS and Linux come from the GitHub build.
+Ready-built server programs for Windows, macOS and Linux come from the GitHub build. To run the
+server on your own machine with Docker, see [docs/DOCKER.md](docs/DOCKER.md).
 
 ## How it fits together
 
@@ -47,6 +48,7 @@ The technical documentation is in [docs/](docs/README.md):
 - [Classic mode](docs/CLASSIC-MODE.md): menus, rules, levels, robots and scores.
 - [The Go server](docs/SERVER.md): high scores, score checks and the multiplayer hub.
 - [Release build and CI](docs/BUILD.md).
+- [Deploying with Docker](docs/DOCKER.md).
 - [Single-player deployment to GitHub Pages](docs/GITHUB-PAGES.md).
 - [Embedding the game in other websites](docs/EMBEDDING.md).
 - [Source layout](docs/SOURCE-LAYOUT.md).

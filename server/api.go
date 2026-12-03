@@ -24,12 +24,14 @@ type api struct {
 	scores *highScores
 }
 
+// newAPI makes the handler of the /api/ addresses.
 func newAPI(hub *hoverHub, mazes *mazeData, scores *highScores) *api {
 	return &api{hub: hub, mazes: mazes, scores: scores}
 }
 
 var jsonpCallback = regexp.MustCompile(`^[A-Za-z_$][\w$.]*$`)
 
+// ServeHTTP sends each /api/ request to the part of the API for its address.
 func (a *api) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	parts := strings.Split(strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/"), "/"), "/")
 	head := strings.ToLower(parts[0])

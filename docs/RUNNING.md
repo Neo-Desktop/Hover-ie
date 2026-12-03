@@ -6,7 +6,7 @@ The text follows ASD-STE100 Simplified Technical English.
 
 ## 1. Requirements
 
-- Go 1.22 or later.
+- Go 1.25 or later.
 - No internet connection. The dependencies of the server are in `server/vendor/`.
 
 You can also use a ready-built server program. The GitHub build makes server programs for
@@ -38,7 +38,15 @@ Windows, macOS and Linux. Refer to [BUILD.md](BUILD.md).
 | `-match-minutes 10` | Gives multiplayer games a time limit. By default, a game continues until a team takes all the flags. |
 | `-scores <file>` | Keeps the high scores in a different file. Refer to [SERVER.md](SERVER.md). |
 | `-dist` | Sends the release build from `dist/`. Refer to [BUILD.md](BUILD.md). |
-| `-embed-origins` | Limits the websites that can embed the game. Refer to [EMBEDDING.md](EMBEDDING.md). |
+| `-embed-origins` | Limits the websites that can embed the game, and the websites that can open a multiplayer WebSocket. Refer to [EMBEDDING.md](EMBEDDING.md). |
+| `-trusted-proxies <list>` | Names the reverse proxies (addresses or ranges, for example `172.16.0.0/12`). For a request from one of them, the server gets the client address from `X-Forwarded-For`. Refer to [DOCKER.md](DOCKER.md). |
+| `-max-connections 2000` | Sets the maximum number of multiplayer connections. 0 gives no limit. |
+| `-max-connections-per-ip 32` | Sets the maximum number of multiplayer connections for each client address. 0 gives no limit. |
+| `-healthcheck` | Asks the server that runs at `-addr` for `/healthz`, then stops. The exit status is 0 if the server answers. The container image uses this option. |
+
+You can also set each option with an environment variable. The name is `HOVER_` and the option
+name in capital letters, with `_` for `-`. For example, `HOVER_EMBED_ORIGINS` sets
+`-embed-origins`. An option on the command line overrides its environment variable.
 
 ## 4. Game addresses
 

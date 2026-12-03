@@ -9,7 +9,6 @@ import (
 	"errors"
 	"math"
 	mrand "math/rand"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -91,8 +90,11 @@ const (
 	classicTableSize       = 15  // the 1995 High Scores page
 	classicBoardSize       = 100 // the named board kept, the rest on the dialog's second page
 	classicNameLength      = 26
+	classicMaxRestarts     = 3                // new handling (Customize Game) in one game
+	classicResultsSaveWait = 30 * time.Second // the longest time a new player number waits to be saved
 )
 
+// classicFlags returns the number of flags for each team at a classic level.
 func classicFlags(level int) int {
 	if level-1 < len(classicFlagsPerTeam) {
 		return classicFlagsPerTeam[level-1]
@@ -100,6 +102,8 @@ func classicFlags(level int) int {
 	return 6
 }
 
+// classicPoints returns the points for a captured flag, for a remaining flag and the level bonus,
+// at a level and a difficulty.
 func classicPoints(level, difficulty int) (captured, remaining, bonus int) {
 	row := classicScoreTable[min(15, max(0, level-1))]
 	return row[difficulty], row[3+difficulty], row[6+difficulty]
@@ -136,6 +140,7 @@ type classicSession struct {
 	firstPending bool
 	over         bool
 	submitted    bool
+	restarts     int  // the times the game restarted its level with new handling
 	refused      bool // a report was refused: the game counts for nothing
 	recorded     bool // its score is in the record of all games
 }
@@ -155,6 +160,7 @@ type playerResult struct {
 
 const classicMaxResults = 200000 // the lowest are dropped beyond this many games
 
+// loadResults reads the record of all games (results.json), or starts a new record.
 func (h *highScores) loadResults() {
 	h.results = &gameResults{Players: map[string]*playerResult{}}
 	if data, err := os.ReadFile(h.resultsPath); err == nil {
@@ -180,7 +186,10 @@ func (h *highScores) loadResults() {
 	h.saveResults()
 }
 
+// saveResults writes the record of all games. It writes a temporary file first, then renames it.
 func (h *highScores) saveResults() error {
+	h.resultsDirty = false
+	h.resultsSaved = time.Now()
 	data, err := json.Marshal(h.results)
 	if err != nil {
 		return err
@@ -240,8 +249,14 @@ type highScores struct {
 	secret      []byte // signs player ids, so a browser can't make one up or take someone else's
 	results     *gameResults
 	resultsPath string
+	// resultsDirty tells that the record has changes that are not saved yet, since resultsSaved.
+	resultsDirty bool
+	resultsSaved time.Time
+	startsPruned time.Time // when expire last removed the old hourly counts
 }
 
+// newHighScores loads the high-score table, the signing key and the record of all games from the
+// folder of path.
 func newHighScores(path string, mazes *mazeData) *highScores {
 	h := &highScores{path: path, sessions: map[string]*classicSession{}, starts: map[string][]time.Time{}, mazes: mazes, now: time.Now}
 	h.load()
@@ -272,6 +287,7 @@ func loadSecret(path string) []byte {
 // last name typed for the high scores) and sends it with each new game; games and high-score rows
 // are recorded against it.
 
+// newPlayerToken makes a new player id with its signature.
 func (h *highScores) newPlayerToken() string {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
@@ -284,6 +300,7 @@ func (h *highScores) newPlayerToken() string {
 	return id + "." + h.sign(id)
 }
 
+// sign returns the signature of a player id (HMAC-SHA256 with the server key, 128 bits).
 func (h *highScores) sign(id string) string {
 	mac := hmac.New(sha256.New, h.secret)
 	mac.Write([]byte(id))
@@ -366,6 +383,7 @@ func (h *highScores) load() {
 	h.save()
 }
 
+// save writes the high-score table. It writes a temporary file first, then renames it.
 func (h *highScores) save() error {
 	data, err := json.MarshalIndent(h.table, "", "  ")
 	if err != nil {
@@ -438,6 +456,7 @@ func (s *classicSession) startLevel(m *maze, now time.Time) {
 	s.levelActive = true
 }
 
+// ServeHTTP answers the api/classic/ requests: the table, player ids and the reports of a game.
 func (h *highScores) ServeHTTP(w http.ResponseWriter, r *http.Request, action string, reply func(any)) {
 	if action == "highscores" && r.Method == http.MethodGet {
 		h.mu.Lock()
@@ -486,7 +505,7 @@ func (h *highScores) ServeHTTP(w http.ResponseWriter, r *http.Request, action st
 		h.starts[ip] = append(recent, now)
 		// The new player's number, for their default name ("Player #12").
 		h.results.Issued++
-		h.saveResults()
+		h.resultsDirty = true // saved within classicResultsSaveWait (expire), or with the next result
 		reply(map[string]any{"player": h.newPlayerToken(), "number": h.results.Issued})
 		return
 	}
@@ -604,10 +623,14 @@ func (h *highScores) apply(s *classicSession, action string, mazeID, difficulty,
 		}
 		s.startLevel(m, now)
 	case "restart":
+		// The level starts again with the points of its captured flags kept (as the game shows
+		// them). Thus each restart could give those points again: a game can restart only a few
+		// times.
 		m := h.mazes.mazes[mazeID]
-		if m == nil || !classicMazes[mazeID] || difficulty < 0 || difficulty > 2 {
+		if m == nil || !classicMazes[mazeID] || difficulty < 0 || difficulty > 2 || s.restarts >= classicMaxRestarts {
 			return errRefused
 		}
+		s.restarts++
 		s.difficulty = difficulty
 		s.startLevel(m, now)
 	case "end":
@@ -618,14 +641,38 @@ func (h *highScores) apply(s *classicSession, action string, mazeID, difficulty,
 	return nil
 }
 
+// expire removes the sessions that were idle longer than classicSessionIdle, and the hourly
+// counts that have no recent starts. It also writes the record of all games if it changed.
 func (h *highScores) expire(now time.Time) {
 	for id, s := range h.sessions {
 		if now.Sub(s.lastSeen) > classicSessionIdle {
 			delete(h.sessions, id)
 		}
 	}
+	if now.Sub(h.startsPruned) >= time.Minute {
+		h.startsPruned = now
+		for key := range h.starts {
+			if len(h.recentStarts(key, now)) == 0 {
+				delete(h.starts, key)
+			}
+		}
+	}
+	if h.resultsDirty && now.Sub(h.resultsSaved) >= classicResultsSaveWait {
+		h.saveResults()
+	}
 }
 
+// flush writes the record of all games if it has changes that are not saved. The server calls it
+// before it stops.
+func (h *highScores) flush() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.resultsDirty {
+		h.saveResults()
+	}
+}
+
+// contains tells if v is in list.
 func contains(list []int, v int) bool {
 	for _, x := range list {
 		if x == v {
@@ -635,6 +682,7 @@ func contains(list []int, v int) bool {
 	return false
 }
 
+// newSessionID returns a random 128-bit session id as hexadecimal text.
 func newSessionID() string {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
@@ -660,12 +708,4 @@ func cleanName(name string) string {
 		return "  "
 	}
 	return b.String()
-}
-
-func clientAddress(r *http.Request) string {
-	host, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		return r.RemoteAddr
-	}
-	return host
 }

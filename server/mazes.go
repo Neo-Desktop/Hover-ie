@@ -49,6 +49,7 @@ type mazeData struct {
 
 var assignment = regexp.MustCompile(`(?m)^Hover\.json\.(mazes|schemes)\["([^"]+)"\]\s*=\s*`)
 
+// loadMazes reads the mazes and texture schemes from scripts/mazes.js.
 func loadMazes(path string) (*mazeData, error) {
 	src, err := os.ReadFile(path)
 	if err != nil {

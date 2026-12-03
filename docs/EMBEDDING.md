@@ -102,6 +102,9 @@ Example:
 ./server/bin/hover-server -dist -embed-origins https://example.com
 ```
 
+The same option also controls the multiplayer WebSockets. The server accepts a WebSocket from a
+page of its own website, and from a page of an origin that `-embed-origins` allows.
+
 If you use a different web server for the files, set these headers on its answers:
 
 - `Access-Control-Allow-Origin: *` (or the origin of the page)
