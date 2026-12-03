@@ -1683,85 +1683,40 @@ div#body {
     height: 80px
 }
 
-.view-retro #header #twitter {
+/* This edition: the syd.yt and GitHub links in place of the 2013 tweet.exe, share_fb.exe and
+   FUNSTUFF (D:) icons. The sprite comes from tools/desktop-icons/build.py. */
+.view-retro #header #retroSydyt {
     position: absolute;
     left: 0;
     top: 80px;
     display: block;
     outline: 0;
     cursor: default !important;
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1153px -654px;
+    background-image: url(../Images/ui/retro-desktop-links.png);
+    background-position: 0 0;
     width: 80px;
     height: 80px
 }
 
-.view-retro #header #twitter:focus {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1153px -736px;
-    width: 80px;
-    height: 80px
+.view-retro #header #retroSydyt:focus, .view-retro #header #retroSydyt:active {
+    background-position: -80px 0
 }
 
-.view-retro #header #twitter:active {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1153px -736px;
-    width: 80px;
-    height: 80px
-}
-
-.view-retro #header #facebook {
+.view-retro #header #retroGithub {
     position: absolute;
     left: 0;
     top: 160px;
     display: block;
     outline: 0;
     cursor: default !important;
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -246px -1128px;
+    background-image: url(../Images/ui/retro-desktop-links.png);
+    background-position: -160px 0;
     width: 80px;
     height: 80px
 }
 
-.view-retro #header #facebook:focus {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -164px -1128px;
-    width: 80px;
-    height: 80px
-}
-
-.view-retro #header #facebook:active {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -164px -1128px;
-    width: 80px;
-    height: 80px
-}
-
-.view-retro #header #funstuff {
-    position: absolute;
-    left: 0;
-    top: 240px;
-    display: block;
-    outline: 0;
-    cursor: default !important;
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1132px -875px;
-    width: 80px;
-    height: 80px
-}
-
-.view-retro #header #funstuff:focus {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -968px -875px;
-    width: 80px;
-    height: 80px
-}
-
-.view-retro #header #funstuff:active {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -968px -875px;
-    width: 80px;
-    height: 80px
+.view-retro #header #retroGithub:focus, .view-retro #header #retroGithub:active {
+    background-position: -240px 0
 }
 
 .view-retro #hudButtons {
@@ -1980,51 +1935,6 @@ div#body {
     opacity: .5
 }
 
-.retro #socialWizard {
-    display: none;
-    position: absolute;
-    left: 50%;
-    top: 40%;
-    margin-left: -220.5px;
-    margin-top: -162px
-}
-
-.retro #socialWizard.twitter.step1 {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -810px -326px;
-    width: 441px;
-    height: 324px
-}
-
-.retro #socialWizard.twitter.step2 {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -810px 0;
-    width: 441px;
-    height: 324px
-}
-
-.retro #socialWizard.fb.step1 {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -443px -654px;
-    width: 441px;
-    height: 324px
-}
-
-.retro #socialWizard.fb.step2 {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: 0 -654px;
-    width: 441px;
-    height: 324px
-}
-
-.retro #socialWizard.step1 #socialWizardInput, .retro #socialWizard.step1 #socialWizardButtonFinish {
-    display: none
-}
-
-.retro #socialWizard.step2 #socialWizardButtonNext {
-    display: none
-}
-
 .retro #retroDesktop {
     position: fixed;
     left: 0;
@@ -2032,128 +1942,6 @@ div#body {
     bottom: 0;
     right: 0;
     overflow: hidden
-}
-
-.retro #socialWizardButtons {
-    position: absolute;
-    right: 13px;
-    bottom: 13px
-}
-
-.retro #socialWizardInput {
-    border: 0;
-    outline: 0;
-    background: transparent;
-    position: absolute;
-    left: 149px;
-    top: 37px;
-    width: 274px;
-    height: 88px;
-    resize: none;
-    overflow: auto;
-    font-family: Tahoma, Geneva, Arial, sans-serif;
-    font-size: 11px;
-    -webkit-font-smoothing: none;
-    filter: none
-}
-
-.retro #socialWizardButtonBack {
-    position: absolute;
-    right: 175px;
-    bottom: 0;
-    display: block;
-    outline: 0;
-    cursor: default !important;
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1109px -1062px;
-    width: 75px;
-    height: 23px
-}
-
-.retro #socialWizardButtonBack:active {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1153px -843px;
-    width: 75px;
-    height: 23px
-}
-
-.retro #socialWizardButtonNext {
-    position: absolute;
-    right: 100px;
-    bottom: 0;
-    display: block;
-    outline: 0;
-    cursor: default !important;
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1153px -818px;
-    width: 75px;
-    height: 23px
-}
-
-.retro #socialWizardButtonNext:active {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1032px -1062px;
-    width: 75px;
-    height: 23px
-}
-
-.retro #socialWizardButtonFinish {
-    position: absolute;
-    right: 100px;
-    bottom: 0;
-    display: block;
-    outline: 0;
-    cursor: default !important;
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -955px -1087px;
-    width: 75px;
-    height: 23px
-}
-
-.retro #socialWizardButtonFinish:active {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1032px -1087px;
-    width: 75px;
-    height: 23px
-}
-
-.retro #socialWizardButtonCancel {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    display: block;
-    outline: 0;
-    cursor: default !important;
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -1109px -1087px;
-    width: 75px;
-    height: 23px
-}
-
-.retro #socialWizardButtonCancel:active {
-    background-image: url(../Images/ui/retro.5d65d76a.png);
-    background-position: -878px -1087px;
-    width: 75px;
-    height: 23px
-}
-
-.retro #socialSending {
-    display: none;
-    background: silver;
-    width: 285px;
-    height: 130px;
-    position: absolute;
-    left: 145px;
-    top: 134px
-}
-
-.retro #socialProgress {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 282px;
-    height: 13px;
-    background: url(../Images/ui/retroprogress.be469e2f.gif)
 }
 
 .retro #cloakOverlay {

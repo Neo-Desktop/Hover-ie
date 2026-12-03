@@ -311,7 +311,7 @@
 
 /**
  * Hover.RetroHud — HUD for retro mode: segmented canvas bars, sprite digit counters, flag
- * sprites, plus the fake "desktop" header with the Twitter/Facebook share wizard.
+ * sprites, plus the fake "desktop" header with its link icons.
  */
 (function ($, Hover) {
     function RetroHud(world, craft) {
@@ -464,79 +464,14 @@
         ctx.stroke();
     };
 
-    /** Wires up the retro desktop icons and the social share wizard. */
+    /**
+     * Finds the retro desktop and its sound icon. The syd.yt and GitHub icons are plain links
+     * (this edition: they replace the 2013 tweet.exe and share_fb.exe icons and their share wizard).
+     */
     RetroHud.prototype.setupHeader = function () {
         this.desktop = this.world.game.getElementById("retroDesktop");
         this.$desktop = $(this.desktop);
         this.$sound = this.$desktop.find("#sound");
-        this.$twitter = this.$desktop.find("#twitter");
-        this.$facebook = this.$desktop.find("#facebook");
-        this.$funstuff = this.$desktop.find("#funstuff");
-        this.$wizard = this.$desktop.find("#socialWizard");
-        this.$wizardBack = this.$desktop.find("#socialWizardButtonBack");
-        this.$wizardNext = this.$desktop.find("#socialWizardButtonNext");
-        this.$wizardFinish = this.$desktop.find("#socialWizardButtonFinish");
-        this.$wizardCancel = this.$desktop.find("#socialWizardButtonCancel");
-        this.$wizardSending = this.$desktop.find("#socialSending");
-        this.$wizardProgress = this.$desktop.find("#socialProgress");
-        this.$wizardInput = this.$desktop.find("#socialWizardInput");
-        this.$twitter.dblclick(_.bind(function () {
-            this.showWizard("twitter");
-        }, this));
-        this.$facebook.dblclick(_.bind(function () {
-            this.showWizard("fb");
-        }, this));
-        this.$wizardCancel.click(_.bind(function () {
-            this.hideWizard();
-        }, this));
-        this.$wizardBack.click(_.bind(function () {
-            if (this.$wizard.hasClass("step1")) {
-                this.hideWizard();
-            } else {
-                this.$wizard.removeClass("step2");
-                this.$wizard.addClass("step1");
-            }
-        }, this));
-        this.$wizardNext.click(_.bind(function () {
-            this.$wizard.removeClass("step1");
-            this.$wizard.addClass("step2");
-        }, this));
-        this.$wizardFinish.click(_.bind(function () {
-            this.$wizardSending.show();
-            var progressUrl = Hover.cdn.filenames.retroProgress;
-            // Cache-busting query restarts the animated progress GIF. (This edition: in the release
-            // build the GIF comes from the asset pack, src/pack.js, whose addresses take no query.)
-            var packedUrl = HoverPack.url(progressUrl);
-            this.$wizardProgress.css({
-                background: "url(" + (packedUrl !== progressUrl ? packedUrl : progressUrl + "?ver=" + Math.random()) + ")"
-            });
-            if ("twitter" === this.currentService) {
-                Hover.social.tweet(this.$wizardInput.val());
-            } else if ("fb" === this.currentService) {
-                Hover.social.share(this.$wizardInput.val());
-            }
-            setTimeout(_.bind(function () {
-                this.hideWizard();
-            }, this), 1800);
-        }, this));
-    };
-
-    /** Opens the share wizard for "twitter" or "fb" (pauses the game controls). */
-    RetroHud.prototype.showWizard = function (service) {
-        this.$wizardInput.val("");
-        this.world.game.stopControllers();
-        this.currentService = service;
-        this.$wizard.addClass(service);
-        this.$wizard.removeClass("step2").addClass("step1");
-        this.$wizardSending.hide();
-        this.$wizard.show();
-    };
-
-    RetroHud.prototype.hideWizard = function (unused) {
-        this.$wizard.hide();
-        this.$wizard.removeClass(this.currentService);
-        this.currentService = null;
-        this.world.game.startControllers();
     };
 })(jQuery, Hover);
 
