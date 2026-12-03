@@ -90,6 +90,19 @@ The icons are the GitHub Octicons "mark-github", "star" and "repo-forked" (MIT l
 edition removes the Tweet and Share links. It also removes the "a collaboration with Internet
 Explorer" badge and the Microsoft copyright, privacy and terms links of the 2013 site.
 
+The header of the modern game screen has these items, from left to right:
+
+- The "HOVER" logo. It opens the home screen. This edition does not show the Internet Explorer
+  part of the 2013 logo.
+- **SYD.YT**. It opens <https://syd.yt/> in a new tab.
+- **GITHUB**. It opens <https://github.com/Neo-Desktop/Hover-ie> in a new tab.
+- **SOUND ON** / **SOUND OFF**.
+- The gear menu. A click outside the open menu closes it.
+
+The SYD.YT and GITHUB links replace the 2013 Tweet and Share links. Their picture is
+`Images/ui/modern-header-links.png`. To make it again, run
+`node tools/modern-header-links/build.js` from the repository root (Playwright is necessary).
+
 ## 6. Procedure: play a multiplayer game
 
 1. On the home screen, select **Multiplayer**.

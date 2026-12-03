@@ -1,7 +1,7 @@
 // Original: game.js lines 3698-3877
 // GameView: the in-game screen. Creates a SinglePlayerGame or (with options.gameId) a
 // MultiplayerGame, runs its frame loop, shows win/lose messages, and handles the toolbar
-// (logo, sound, social links, options menu, hyper-colour toggle) and touch-control visibility.
+// (logo, sound, syd.yt and GitHub links, options menu, hyper-colour toggle) and touch-control visibility.
 //
 // Options: retro, mazeId, level, gameId, volume, playerName, craftProfile.
 
@@ -13,9 +13,6 @@
         events: {
             "click #logo": "clickLogo",
             "click #sound": "toggleSound",
-            "click #twitter": "clickTweet",
-            "click #facebook": "clickFacebook",
-            "click #funstuff": "clickFunStuff",
             "click #options": "clickOptions",
             "click #hyper": "clickHyper",
             "click #reset-help": "clickResetHelp",
@@ -364,28 +361,26 @@
             });
         },
 
-        clickTweet: function () {
-            if (!Hover.retro) {
-                Hover.social.tweet();
-            }
-            Hover.analytics.buttonClick("twitter");
-        },
-
-        clickFacebook: function () {
-            if (!Hover.retro) {
-                Hover.social.share();
-            }
-            Hover.analytics.buttonClick("facebook");
-        },
-
-        clickFunStuff: function () {
-            Hover.analytics.buttonClick("funstuff");
-        },
-
+        /**
+         * Opens the gear menu. This edition: a click anywhere outside the menu closes it. The
+         * original used only the "#options-clickoff" overlay, but the HUD frame is on top of that
+         * overlay, so a click on the frame left the menu open.
+         */
         clickOptions: function () {
             this.$("#reset-help").html("Reset Hints");
             this.$("#options").addClass("open");
+            $(document).off("click.hoverOptions").on("click.hoverOptions", _.bind(function (event) {
+                if (!$(event.target).closest("#options-content").length) {
+                    this.closeOptions();
+                }
+            }, this));
             return false;
+        },
+
+        /** Closes the gear menu and stops listening for clicks outside it. */
+        closeOptions: function () {
+            this.$("#options").removeClass("open");
+            $(document).off("click.hoverOptions");
         },
 
         clickHyper: function () {
@@ -397,16 +392,19 @@
         clickResetHelp: function () {
             Hover.settings.resetPickupMessageShown();
             Hover.settings.setIntroMessageShown(false);
-            this.$("#options").removeClass("open");
+            this.closeOptions();
             return false;
         },
 
+        /** Closes the gear menu when the click-off overlay gets the click. */
         clickOptionsOff: function () {
-            this.$("#options").removeClass("open");
+            this.closeOptions();
             return false;
         },
 
+        /** Stops the game, removes the document listeners and removes the view. */
         remove: function () {
+            $(document).off("click.hoverOptions");
             this.stopListening(Hover.events);
             this.stopGame();
             this.$("#gameContainer").off(this.gameContainerEvents);
