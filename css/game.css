@@ -2731,11 +2731,12 @@ div#body {
 }
 
 /* This edition: only the HOVER part of the 2013 logo. The sprite's first 128 pixels (the Internet
-   Explorer logo and "a collaboration with Internet Explorer") are not shown. */
+   Explorer logo and "a collaboration with Internet Explorer") are not shown. top: 2px puts the
+   middle of HOVER on the middle line of the SYD.YT, GITHUB and SOUND labels. */
 .modern #logo {
     position: absolute;
     left: 80px;
-    top: 3px;
+    top: 2px;
     background-image: url(../Images/ui/sprite.93147d77.png);
     background-position: -834px -412px;
     width: 120px;
