@@ -29,6 +29,14 @@ These assets come from the original 1995 Windows game:
 - The original sound-effect WAV files (`sounds/Retro/original-wav/`).
 - `.ogg` versions of all the sounds.
 
+Two classic-mode desktop icons are not from the 1995 game:
+
+- syd.yt: the Internet Shortcut icon of Windows 98 (`url1`), from the Windows 98 icon set at
+  <https://windowsicons.alexmeub.com/>.
+- GitHub: the Octicons "mark-github" icon (MIT licence, GitHub, Inc.), drawn at 32 x 32 pixels.
+
+Refer to [CLASSIC-MODE.md](CLASSIC-MODE.md), paragraph 9.
+
 ## 3. Music recordings
 
 The 1995 game played its MIDI songs on the synthesizer that Windows had. In classic mode,

@@ -194,3 +194,25 @@ data put this ceiling on top of one pillar. Thus the rock "sky" showed above the
 
 The 1995 game shows the 256-pixel rock background 15 times around the horizon. This edition does
 the same. But all rooms have a roof, thus you almost never see it.
+
+## 9. Desktop icons
+
+The desktop to the left of the classic window has these icons, from top to bottom:
+
+| Icon | Label | Action |
+|---|---|---|
+| Computer | Home | Opens the title screen. |
+| Internet shortcut | syd.yt | Opens <https://syd.yt/> in a new tab. |
+| GitHub mark | GitHub | Opens <https://github.com/Neo-Desktop/Hover-ie> in a new tab. |
+
+This edition does not have the 2013 icons tweet.exe, share_fb.exe and FUNSTUFF (D:), or the
+share wizard of tweet.exe and share_fb.exe.
+
+The syd.yt and GitHub icons are in `Images/ui/retro-desktop-links.png`. To change this picture:
+
+1. Change the source icons in `tools/desktop-icons/icons/` (32 x 32 pixels), or change the
+   labels in `tools/desktop-icons/build.py`.
+2. From the repository root, run `python3 tools/desktop-icons/build.py` (Pillow is necessary).
+3. If you add or move an icon, change the `#retroSydyt` and `#retroGithub` rules in
+   `css/game.css`, and the links in `src/game/16-templates.js` and
+   `src/templates/retroHud.html`.
