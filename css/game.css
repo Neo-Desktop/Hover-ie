@@ -1169,6 +1169,16 @@ div#body {
     line-height: 11.446%
 }
 
+/* This edition: the blue-team dashboard (blue trim, silver bezels, gold joint) in classic-mode multiplayer
+   (tools/classic-dash-blue/build.py makes the images). RetroHud.onTeamUpdate sets the class. */
+.retro.team-blue #dash_top {
+    background-image: url(../Images/ui/dash_top_blue.png)
+}
+
+.retro.team-blue #dash_bottom {
+    background-image: url(../Images/ui/dash_bottom_blue.png)
+}
+
 .retro #dash_top #rear_view {
     position: absolute;
     left: 245px;

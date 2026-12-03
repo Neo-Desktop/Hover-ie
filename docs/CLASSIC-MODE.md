@@ -214,3 +214,27 @@ The syd.yt and GitHub icons are in `Images/ui/retro-desktop-links.png`. To chang
 3. If you add or move an icon, change the `#retroSydyt` and `#retroGithub` rules in
    `css/game.css`, and the links in `src/game/16-templates.js` and
    `src/templates/retroHud.html`.
+
+## 10. Team colour of the dashboard
+
+The 1995 dashboard is red. In classic-mode multiplayer, the player on the blue team gets a blue
+dashboard. The blue dashboard has these changes:
+
+- The red trim and the craft in the right panel are blue.
+- The gold bezels are silver.
+- The small rectangle that joins the trim in the middle is gold.
+
+The cork, the pickup icons, the shield icon and the engine lights do not
+change.
+
+When the server sets the team of the player, `RetroHud.onTeamUpdate` (`src/game/05-hud.js`) puts
+the class `team-red` or `team-blue` on `#hud`. The `.retro.team-blue` rules in `css/game.css` then
+show the blue images.
+
+The blue images are `Images/ui/dash_top_blue.png` and `Images/ui/dash_bottom_blue.png`. To make
+them again from the red images:
+
+1. From the repository root, run `python3 tools/classic-dash-blue/build.py` (Pillow is
+   necessary).
+2. If an item does not change, or a different item changes, change the limits or the boxes at
+   the top of the script.
