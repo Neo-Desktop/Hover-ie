@@ -14,3 +14,6 @@
 
 # Files Windows adds to downloads.
 *:Zone.Identifier
+
+# Python bytecode from the tools/ scripts.
+__pycache__/
