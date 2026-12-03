@@ -1,7 +1,7 @@
 # Makes the single-player build (tools/build -single-player) and publishes it on GitHub Pages.
 # GitHub Pages is a static host: it has no game server, so this build has no multiplayer.
 # Before the first run, set Settings > Pages > Build and deployment > Source to "GitHub Actions".
-# See docs/GITHUB_PAGES.md.
+# See docs/GITHUB-PAGES.md.
 name: Pages
 
 on:

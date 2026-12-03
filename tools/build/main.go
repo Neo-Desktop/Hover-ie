@@ -22,7 +22,7 @@
 //	go run . -single-player -out <folder>          the single-player build for static hosting
 //
 // The single-player build (-single-player) is for a static web host with no game server, such as
-// GitHub Pages (docs/GITHUB_PAGES.md). Its index.html sets window.HOVER_SINGLE_PLAYER, so the game
+// GitHub Pages (docs/GITHUB-PAGES.md). Its index.html sets window.HOVER_SINGLE_PLAYER, so the game
 // shows no multiplayer and keeps the classic high scores in the browser. It has no .gz copies,
 // because a static host does not send them.
 //
