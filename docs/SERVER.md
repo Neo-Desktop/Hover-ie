@@ -19,6 +19,7 @@ To start the server and for its options, refer to [RUNNING.md](RUNNING.md).
 | `mazes.go` | Reads the mazes from `scripts/mazes.js`. |
 | `highscores.go` | The classic-mode high scores. |
 | `cors.go` | The CORS headers for the embed loader. Refer to [EMBEDDING.md](EMBEDDING.md). |
+| `proxy.go` | The client address behind a reverse proxy, and the security headers. |
 
 The server finds file names without regard to case. The game does not always use the same case as
 the disk (for example, `images/` and `Images/`). The original Windows hosting also found names
@@ -81,6 +82,44 @@ Some behaviour of the original is not known. `server/hub.go` marks these locatio
 - no default time limit,
 - high scores.
 
+### 3.1 Limits
+
+The server limits the resources that one client can use. Thus one client cannot stop the games of
+the other players.
+
+| Limit | Value |
+|---|---|
+| Multiplayer connections, in total | 2000 (option `-max-connections`) |
+| Multiplayer connections for each client address | 32 (option `-max-connections-per-ip`) |
+| Size of a request body or a WebSocket message | 64 KB |
+| Hub calls for each connection | 60 each second, 120 at one time |
+| Messages that wait for one connection | 512. If the client does not read them, the server closes its WebSocket. |
+| Games open at one time | 500 |
+| New games for each connection | 3 each minute |
+| Game that nobody joined | Removed after 2 minutes |
+| Player name | 26 characters |
+| Craft state, or a call that the hub sends to other players | 8 KB, 64 fields |
+| Classic game: level restarts with new handling | 3 for each game |
+
+The hub never waits for the network. Each connection has a queue and a writer of its own. A
+WebSocket that sends nothing for 45 seconds closes. The server sends a ping every 10 seconds, and
+the browser answers it.
+
+The server accepts WebSockets only from its own website and from the origins of
+`-embed-origins`.
+
+The multiplayer best times come from the reports of the browsers. The server accepts one time for
+each game, and only after the game starts. The server keeps these times in memory only.
+
+### 3.2 Client addresses behind a reverse proxy
+
+The limits for each address need the real address of the client. Behind a reverse proxy, all
+requests come from the address of the proxy. Use `-trusted-proxies` to name the proxy. Refer to
+[DOCKER.md](DOCKER.md).
+
+The server reads `X-Forwarded-For` only from a trusted proxy. It reads the header from right to
+left, and uses the first address that is not a trusted proxy.
+
 ## 4. Data that the server keeps
 
 The server keeps these files in `server/data/` by default. Git does not track this folder.
@@ -90,3 +129,5 @@ The server keeps these files in `server/data/` by default. Git does not track th
 | `highscores.json` | The high scores. |
 | `results.json` | All finished, checked games. |
 | `player-key` | The key that signs the player ids. Keep this file secret. |
+
+The server writes the count of player ids at most 30 seconds after it changes, and when it stops.

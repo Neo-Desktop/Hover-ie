@@ -22,6 +22,7 @@ The text follows ASD-STE100 Simplified Technical English.
 | `ieflyout/` | The original promo flyout. This edition does not show it. |
 | `docs/` | The technical documentation. |
 | `.github/workflows/build.yml` | The GitHub build. Refer to [BUILD.md](BUILD.md). |
+| `Dockerfile`, `.dockerignore` | The container image of the server. Refer to [DOCKER.md](DOCKER.md). |
 
 The game does not always use the same case as the disk for file names (for example, `images/` and
 `Images/`). The server finds names without regard to case.

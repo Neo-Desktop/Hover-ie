@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"time"
 )
 
 // servedFolders are the only top-level folders (and files) the game may load. Everything else in
@@ -26,6 +27,7 @@ var servedFolders = map[string]bool{
 	"embed":      true, // embed/hover-embed.js and its demo page (added for embedding)
 }
 
+// init adds the file types that Go's table may not know.
 func init() {
 	// Types Go's table may not know on every platform.
 	for ext, typ := range map[string]string{
@@ -49,16 +51,23 @@ func init() {
 type static struct {
 	root string
 
-	mu    sync.Mutex
-	index map[string]string // lower-case relative path -> real relative path
+	mu          sync.Mutex
+	index       map[string]string // lower-case relative path -> real relative path
+	lastRebuild time.Time         // when the index was last made
 }
 
+// rebuildEvery is the shortest time between two scans of the folder for new files. Without it,
+// each request for a file that does not exist would scan the whole folder.
+const rebuildEvery = 10 * time.Second
+
+// newStatic makes the file handler for the project folder and makes its index.
 func newStatic(root string) *static {
 	s := &static{root: root}
 	s.rebuildIndex()
 	return s
 }
 
+// rebuildIndex scans the served folders and makes the index of their files.
 func (s *static) rebuildIndex() {
 	idx := make(map[string]string)
 	_ = filepath.WalkDir(s.root, func(p string, d os.DirEntry, err error) error {
@@ -84,9 +93,26 @@ func (s *static) rebuildIndex() {
 	})
 	s.mu.Lock()
 	s.index = idx
+	s.lastRebuild = time.Now()
 	s.mu.Unlock()
 }
 
+// rebuildIfDue scans the folder again if the last scan is older than rebuildEvery. It returns
+// false when it did not scan.
+func (s *static) rebuildIfDue() bool {
+	s.mu.Lock()
+	due := time.Since(s.lastRebuild) >= rebuildEvery
+	if due {
+		s.lastRebuild = time.Now() // other requests do not start a second scan
+	}
+	s.mu.Unlock()
+	if due {
+		s.rebuildIndex()
+	}
+	return due
+}
+
+// resolve returns the real relative path of a file, found without regard to case.
 func (s *static) resolve(rel string) (string, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -94,6 +120,7 @@ func (s *static) resolve(rel string) (string, bool) {
 	return real, ok
 }
 
+// ServeHTTP sends a file of the served folders.
 func (s *static) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -111,7 +138,10 @@ func (s *static) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	real, ok := s.resolve(rel)
 	if !ok {
 		// A file may have been added since start-up (e.g. a newly downloaded asset).
-		s.rebuildIndex()
+		if !s.rebuildIfDue() {
+			http.NotFound(w, r)
+			return
+		}
 		if real, ok = s.resolve(rel); !ok {
 			http.NotFound(w, r)
 			return
@@ -140,6 +170,7 @@ const embedLoader = "hover-embed.js"
 
 var fingerprintedFile = regexp.MustCompile(`^[a-z]+\.[0-9a-f]{12}\.(js|css|pack)$`)
 
+// ServeHTTP sends a file of the release build, with its caching headers.
 func (d releaseFiles) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

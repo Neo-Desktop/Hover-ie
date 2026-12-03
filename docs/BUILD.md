@@ -88,3 +88,10 @@ To use `hover-release`, start the server program for your system from the folder
 
 When you push a tag such as `v1.0.0`, the workflow also attaches the folder, as a zip file, to a
 GitHub release.
+
+### 2.1 Container image
+
+The `container` job builds the container image (`Dockerfile`). It starts the image and waits for
+its health check. For a push to `main` or a version tag, it then publishes the image for
+`linux/amd64` and `linux/arm64` to `ghcr.io/neo-desktop/hover-ie`. Pull requests do not publish.
+Refer to [DOCKER.md](DOCKER.md).
