@@ -238,10 +238,18 @@
             if (address && !/^(data:|blob:|[a-z][a-z0-9+.\-]*:|\/\/|#)/i.test(address)) {
                 address = new URL(address, sheetUrl).href;
             }
-            out += 'url("' + address.replace(/"/g, '\\"') + '")';
+            out += 'url("' + cssString(address) + '")';
             last = pattern.lastIndex;
         }
         return out + change(text.substring(last));
+    }
+
+    /**
+     * Escapes a text for use in a double-quoted CSS string: puts a backslash before each
+     * backslash and each double quote, and writes line breaks as CSS escapes.
+     */
+    function cssString(text) {
+        return text.replace(/[\\"]/g, "\\$&").replace(/\n/g, "\\a ").replace(/\r/g, "\\d ");
     }
 
     /** Uses container units in place of viewport units: the game's area is the game root. */

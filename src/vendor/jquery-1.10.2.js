@@ -345,6 +345,14 @@ jQuery.extend = jQuery.fn.extend = function() {
 				src = target[ name ];
 				copy = options[ name ];
 
+				// HOVER PATCH (security): do not copy "__proto__" or "constructor". A "__proto__"
+				// key would change the prototype of the target (the fix of jQuery 3.4.0 for
+				// CVE-2019-11358); a deep copy into "constructor" can reach a shared prototype
+				// through constructor.prototype.
+				if ( name === "__proto__" || name === "constructor" ) {
+					continue;
+				}
+
 				// Prevent never-ending loop
 				if ( target === copy ) {
 					continue;
@@ -6000,7 +6008,6 @@ var nodeNames = "abbr|article|aside|audio|bdi|canvas|data|datalist|details|figca
 	rinlinejQuery = / jQuery\d+="(?:null|\d+)"/g,
 	rnoshimcache = new RegExp("<(?:" + nodeNames + ")[\\s/>]", "i"),
 	rleadingWhitespace = /^\s+/,
-	rxhtmlTag = /<(?!area|br|col|embed|hr|img|input|link|meta|param)(([\w:]+)[^>]*)\/>/gi,
 	rtagName = /<([\w:]+)/,
 	rtbody = /<tbody/i,
 	rhtml = /<|&#?\w+;/,
@@ -6152,7 +6159,8 @@ jQuery.fn.extend({
 				( jQuery.support.leadingWhitespace || !rleadingWhitespace.test( value ) ) &&
 				!wrapMap[ ( rtagName.exec( value ) || ["", ""] )[1].toLowerCase() ] ) {
 
-				value = value.replace( rxhtmlTag, "<$1></$2>" );
+				// HOVER PATCH (security, the fix of jQuery 3.5.0 for CVE-2020-11022): do not expand
+				// self-closing tags; give the HTML to the browser as it is.
 
 				try {
 					for (; i < l; i++ ) {
@@ -6566,7 +6574,9 @@ jQuery.extend({
 					tag = ( rtagName.exec( elem ) || ["", ""] )[1].toLowerCase();
 					wrap = wrapMap[ tag ] || wrapMap._default;
 
-					tmp.innerHTML = wrap[1] + elem.replace( rxhtmlTag, "<$1></$2>" ) + wrap[2];
+					// HOVER PATCH (security, the fix of jQuery 3.5.0 for CVE-2020-11022): do not expand
+					// self-closing tags; give the HTML to the browser as it is.
+					tmp.innerHTML = wrap[1] + elem + wrap[2];
 
 					// Descend through wrappers to the right content
 					j = wrap[0];

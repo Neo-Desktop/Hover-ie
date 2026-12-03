@@ -15,7 +15,7 @@ three.js last.
 
 | # | File | Library / version | Source of this copy | Licence |
 |---|------|-------------------|---------------------|---------|
-| 1 | `jquery-1.10.2.js` | jQuery 1.10.2 | https://code.jquery.com/jquery-1.10.2.js | MIT |
+| 1 | `jquery-1.10.2.js` | jQuery 1.10.2 **plus two security patches** (marked `HOVER PATCH`, see notes) | https://code.jquery.com/jquery-1.10.2.js | MIT |
 | 2 | `typedarray.js` | Typed Array polyfill (ArrayBuffer, *Array, DataView for old IE) by Joshua Bell, commit `bcdd09c29773` (2013-09-02, "Round to even") | https://raw.githubusercontent.com/inexorabletash/polyfill/bcdd09c29773/typedarray.js | MIT (Linden Research, Joshua Bell) |
 | 3 | `modernizr-2.6.2.js` | Modernizr 2.6.2, full development build (superset of the game's custom build, see notes) | https://raw.githubusercontent.com/Modernizr/Modernizr/v2.6.2/modernizr.js | MIT / BSD (bundled html5shiv 3.6.1: MIT / GPL2) |
 | 4 | `yepnope-1.5.4.js` | yepnope.js 1.5.4 (file header says "1.5.4pre"; identical to cdnjs `yepnope/1.5.4/yepnope.js`) | https://raw.githubusercontent.com/SlexAxton/yepnope.js/v1.5.4/yepnope.js | WTFPL / MIT / BSD |
@@ -115,6 +115,16 @@ Nothing in the bundle is left without a vendor file.
   local jQuery object (it would throw a ReferenceError unless a global `el` exists). The game's
   script never calls `fadeInLetters`, so the bug is inert; it is documented in the file instead of
   fixed.
+- **jQuery**: two security fixes of later jQuery versions are applied to the 1.10.2 copy and
+  marked `// HOVER PATCH`:
+  1. `jQuery.extend` does not copy a key named `__proto__` or `constructor`. The `__proto__`
+     check is the fix of jQuery 3.4.0 for CVE-2019-11358 (prototype pollution). The
+     `constructor` check also stops a deep copy into `constructor.prototype`. No code of the
+     game or of the other libraries gives `jQuery.extend` a `constructor` key.
+  2. `.html()` and `jQuery.buildFragment` do not change self-closing tags such as `<div/>` into
+     `<div></div>`. This is the fix of jQuery 3.5.0 for CVE-2020-11022 and CVE-2020-11023
+     (cross-site scripting). `$("<div/>")` with one tag only does not use this code and is
+     not changed.
 - **three.js**: `scripts/three.min.js` is not the official r61 minified build. Comparing it class by
   class with the official `build/three.js` showed these game patches, all re-applied in
   `three-r61.js` and marked `// HOVER PATCH`:
