@@ -10,7 +10,7 @@ The text follows ASD-STE100 Simplified Technical English.
 - One script tag and one element put the game on a page.
 - The game shows in the shadow root of the element. The styles and the element ids of the page
   and of the game stay apart.
-- The libraries of the game (jQuery 1.10, underscore, Backbone, three.js and others) run in a
+- The libraries of the game (jQuery, underscore, Backbone, three.js and others) run in a
   private scope. The page keeps its own `$`, `jQuery`, `_` and `Backbone`.
 - The game uses the keyboard only when it has the focus. The text boxes and keys of the page
   stay with the page.
@@ -180,7 +180,7 @@ In embed mode, `src/embed.js` changes the game's copy of jQuery:
 | Event handlers on `document` and `window` | Handlers for `keydown`, `keyup`, `keypress`, `mousedown`, `touchstart`, `touchmove`, `touchend` and `contextmenu` go on the game root. |
 | `$(window).width()`, `.height()` | Give the size of the game root. |
 | The `resize` event of `window` | Also occurs when the game root changes size. |
-| `jQuery.contains` | Follows a shadow root to its host element. Without this change, jQuery 1.10 thinks that the elements of the game are not on the page. |
+| `jQuery.contains` | Follows a shadow root to its host element. Without this change, jQuery thinks that the elements of the game are not on the page. |
 
 Other changes in embed mode:
 

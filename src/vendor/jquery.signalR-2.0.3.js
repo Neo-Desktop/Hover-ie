@@ -235,7 +235,8 @@
         }
     };
 
-    _pageWindow.load(function () { _pageLoaded = true; });
+    // HOVER PATCH (jQuery 3): jQuery 3 has no .load(handler) event shortcut; use .on("load").
+    _pageWindow.on("load", function () { _pageLoaded = true; });
 
     function validateTransport(requestedTransport, connection) {
         /// <summary>Validates the requested transport by cross checking it with the pre-defined signalR.transports</summary>

@@ -25,7 +25,7 @@
  *     touch the game, and the game's style sheets do not touch the page.
  *   - The loader reads the game host's index.html, gets the scripts and style sheets that it
  *     lists, and runs the scripts as one script in a private scope. The libraries of the game
- *     (jQuery 1.10, underscore, Backbone, three.js, ...) stay in that scope: the page keeps its
+ *     (jQuery, underscore, Backbone, three.js, ...) stay in that scope: the page keeps its
  *     own jQuery, $, _ and Backbone, if it has them.
  *   - The game host must send CORS headers (the Go server in server/ does this).
  *   - Only one game can run on a page.
