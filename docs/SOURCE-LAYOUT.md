@@ -19,6 +19,7 @@ The text follows ASD-STE100 Simplified Technical English.
 | `tools/build/` | Makes the release build in `dist/`, with its own Go module. Refer to [BUILD.md](BUILD.md). |
 | `tools/render-music.sh`, `tools/music/` | Record the classic music sets. Refer to [ASSETS.md](ASSETS.md). |
 | `tools/desktop-icons/` | Makes the picture of the classic desktop link icons. Refer to [CLASSIC-MODE.md](CLASSIC-MODE.md), paragraph 9. |
+| `tools/modern-header-links/` | Makes the picture of the syd.yt and GitHub links in the modern game header. Refer to [RUNNING.md](RUNNING.md), paragraph 5. |
 | `css/`, `fonts/`, `Images/`, `3d/`, `sounds/` | Assets. |
 | `ieflyout/` | The original promo flyout. This edition does not show it. |
 | `docs/` | The technical documentation. |

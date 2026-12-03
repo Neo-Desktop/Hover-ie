@@ -10,9 +10,11 @@
 
 (function ($, Hover) {
     // The game window's own size in each look (the #gameContainer boxes in css/game.css).
+    // `above` is how far the look's header (logo, links, sound and gear) reaches above that box;
+    // the fit keeps it on screen too.
     var SIZES = {
-        modern: { width: 1220, height: 774 },
-        retro: { width: 808, height: 652 }
+        modern: { width: 1220, height: 774, above: 24 },
+        retro: { width: 808, height: 652, above: 0 }
     };
     // Embedded in another site's page (embed/hover-embed.js; src/embed.js marks the game root
     // with "hover-embedded"), or opened with ?embed=1: the element already has the game's shape, so
@@ -42,13 +44,14 @@
         var isRetro = $view.hasClass("retro");
         var size = isRetro ? SIZES.retro : SIZES.modern;
         var area = HoverEmbed.viewport();
-        var scale = FILL * Math.min(area.width / size.width, area.height / size.height);
+        var scale = FILL * Math.min(area.width / size.width, area.height / (size.height + size.above));
         var transform = "scale(" + scale + ")";
 
         $container.css({
             position: "absolute",
             left: "50%",
-            top: "50%",
+            // Centre the window and its header together: move the window down by half the header.
+            top: "calc(50% + " + (size.above * scale / 2) + "px)",
             marginLeft: -size.width / 2 + "px",
             marginTop: -size.height / 2 + "px",
             webkitTransformOrigin: "50% 50%",

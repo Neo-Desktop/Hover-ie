@@ -303,7 +303,7 @@ body {
     z-index: 101
 }
 
-.view-singlePlayerView #header, .view-multiPlayerView #header, .view-singlePlayerView #logo, .view-multiPlayerView #logo, .view-singlePlayerView #twitter, .view-multiPlayerView #twitter, .view-singlePlayerView #facebook, .view-multiPlayerView #facebook, .view-singlePlayerView #sound, .view-multiPlayerView #sound {
+.view-singlePlayerView #header, .view-multiPlayerView #header, .view-singlePlayerView #logo, .view-multiPlayerView #logo, .view-singlePlayerView #modernSydyt, .view-multiPlayerView #modernSydyt, .view-singlePlayerView #modernGithub, .view-multiPlayerView #modernGithub, .view-singlePlayerView #sound, .view-multiPlayerView #sound {
     display: none
 }
 
@@ -547,7 +547,9 @@ div#body {
     height: 20px;
     text-align: center;
     font-size: 10px;
-    color: #fff
+    color: #fff;
+    /* This edition: the strip lies over the top of the game header; let clicks pass through. */
+    pointer-events: none
 }
 
 .simpleForm {
@@ -2728,13 +2730,16 @@ div#body {
     cursor: pointer
 }
 
+/* This edition: only the HOVER part of the 2013 logo. The sprite's first 128 pixels (the Internet
+   Explorer logo and "a collaboration with Internet Explorer") are not shown. top: 2px puts the
+   middle of HOVER on the middle line of the SYD.YT, GITHUB and SOUND labels. */
 .modern #logo {
     position: absolute;
-    left: 2px;
-    top: -2px;
+    left: 80px;
+    top: 2px;
     background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -706px -412px;
-    width: 248px;
+    background-position: -834px -412px;
+    width: 120px;
     height: 38px;
     display: block;
     cursor: pointer !important
@@ -2742,45 +2747,43 @@ div#body {
 
 .modern #logo:hover {
     background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -993px -412px;
-    width: 247px;
+    background-position: -1121px -412px;
+    width: 119px;
     height: 38px
 }
 
-.modern #twitter {
+/* This edition: the syd.yt and GitHub links in place of the 2013 Tweet and Share links. The
+   sprite comes from tools/modern-header-links/build.js. */
+.modern #modernSydyt {
     position: absolute;
-    right: 180px;
+    right: 188px;
     top: 5px;
-    background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: 0 -1032px;
-    width: 71px;
+    background-image: url(../Images/ui/modern-header-links.png);
+    background-position: 0 0;
+    width: 84px;
     height: 32px;
     cursor: pointer !important
 }
 
-.modern #twitter:hover {
-    background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -204px -1032px;
-    width: 71px;
-    height: 32px
+.modern #modernSydyt:hover, .modern #modernSydyt:focus {
+    background-position: -84px 0;
+    outline: 0
 }
 
-.modern #facebook {
+.modern #modernGithub {
     position: absolute;
-    right: 104px;
-    top: 3px;
-    background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -795px -953px;
-    width: 64px;
-    height: 36px;
+    right: 100px;
+    top: 5px;
+    background-image: url(../Images/ui/modern-header-links.png);
+    background-position: -168px 0;
+    width: 84px;
+    height: 32px;
     cursor: pointer !important
 }
 
-.modern #facebook:hover {
-    background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -729px -953px;
-    width: 64px;
-    height: 36px
+.modern #modernGithub:hover, .modern #modernGithub:focus {
+    background-position: -252px 0;
+    outline: 0
 }
 
 .modern #sound {

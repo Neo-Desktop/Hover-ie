@@ -1,8 +1,8 @@
 // Original: game.js lines 3115-3232
 //
-// Three small modules: Hover.settings (persistent settings in localStorage),
-// Hover.social (Twitter / Facebook share pop-ups) and browser feature detection
-// (Hover.supports3d, Hover.upgrade, Hover.use3d, Hover.arm, ...).
+// Two small modules: Hover.settings (persistent settings in localStorage) and browser feature
+// detection (Hover.supports3d, Hover.upgrade, Hover.use3d, Hover.arm, ...). This edition does not
+// have the original Hover.social (Twitter / Facebook share pop-ups).
 
 // Hover.settings: localStorage-backed settings; silently does nothing without localStorage.
 (function ($, Hover) {
@@ -116,30 +116,6 @@
     // and classic mode keeps its high scores in this browser.
     Hover.settings.singlePlayerOnly = window.HOVER_SINGLE_PLAYER === true;
     var hyperColorEnabled = Hover.settings.getBoolOrDefault("hyperColorEnabled", false);
-})(jQuery, Hover);
-
-// Hover.social: share pop-up windows.
-(function ($, Hover) {
-    Hover.social = {
-        shareUrl: "http://hover.ie/",
-        tweet: function (message) {
-            message = message || "I just got my nostalgia on - with Hover and #IE11";
-            var width = 550,
-                height = 300,
-                left = screen.width / 2 - width / 2,
-                top = screen.height / 3 - height / 2;
-            window.open("http://twitter.com/share?url=" + encodeURIComponent(this.shareUrl) + "&text=" + encodeURIComponent(message) + "&count=none/", "tweet", "height=" + height + ",width=" + width + ",left=" + left + ",top=" + top + ",resizable=1");
-        },
-        share: function (message) {
-            message = message || "I just got my nostalgia on - with Hover and #IE11";
-            var width = 550,
-                height = 300,
-                left = screen.width / 2 - width / 2,
-                top = screen.height / 3 - height / 2,
-                url = "http://www.facebook.com/sharer.php?s=100&p[title]=" + encodeURIComponent("Hover!") + "&p[summary]=" + encodeURIComponent(message) + "&p[url]=" + encodeURIComponent(this.shareUrl);
-            window.open(url, "facebook", "height=" + height + ",width=" + width + ",left=" + left + ",top=" + top + ",resizable=1");
-        }
-    };
 })(jQuery, Hover);
 
 // Feature detection: decides between the full 3D game and the "upgrade your browser" page.
