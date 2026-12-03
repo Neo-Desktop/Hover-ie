@@ -1,4 +1,4 @@
-// Added in this edition: the release build's asset pack (tools/build; README, "Release build").
+// Added in this edition: the release build's asset pack (tools/build; docs/BUILD.md).
 //
 // The release build puts every picture, 3D model and sound the game loads into one file,
 // assets.<fingerprint>.pack, and writes its address into index.html as window.HOVER_PACK:

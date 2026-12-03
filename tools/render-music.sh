@@ -18,7 +18,7 @@
 #   - --mt32: mt32render (tools/music/mt32render.cpp built with Munt's libmt32emu; set MT32RENDER).
 #     The MT-32 has no General MIDI: tools/music/mt32convert.py first moves the song's 8 busiest
 #     parts to the MT-32's channels and translates instruments, pan and pitch bend.
-# Building them is described in the README ("Music recordings").
+# Building them is described in docs/ASSETS.md ("Music recordings").
 #
 # Each recording is made as loud as the others (-16.6 LUFS), the fading tail after the last note is
 # cut so the song loops without a pause, and it is saved as .m4a and .ogg in sounds/Retro/music/<set>/.
