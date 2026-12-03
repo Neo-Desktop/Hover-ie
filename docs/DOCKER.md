@@ -21,7 +21,35 @@ The run stage has no shell and no package manager. The server runs as the user `
 (user id 65532). The image is approximately 100 MB, because the asset pack is approximately
 67 MB.
 
-## 2. Procedure: build the image
+## 2. Get the image
+
+### 2.1 Procedure: use the published image
+
+The GitHub build publishes the image to the GitHub Container Registry. It publishes for each push
+to `main` and for each version tag. Refer to [BUILD.md](BUILD.md), paragraph 2. The image is
+available for `linux/amd64` and `linux/arm64`.
+
+| Tag | Contents |
+|---|---|
+| `latest` | The last version of `main`. |
+| `1.2.3`, `1.2` | The version tag `v1.2.3`. |
+| `sha-<commit>` | One commit. |
+
+1. Get the image:
+
+   ```sh
+   docker pull ghcr.io/neo-desktop/hover-ie:latest
+   ```
+
+2. In the commands of paragraphs 3 and 5, use `ghcr.io/neo-desktop/hover-ie:latest` in place of
+   `hover-server`.
+
+NOTE: A new package on GitHub is private. To get a private image, log in first with a personal
+access token that has the `read:packages` scope (`docker login ghcr.io`). To let all users get the
+image without a login, open the package on GitHub, go to **Package settings** and set the
+visibility to **Public**.
+
+### 2.2 Procedure: build the image yourself
 
 1. Go to the repository root.
 2. Build the image:
@@ -163,9 +191,9 @@ sudo chown -R 65532:65532 /srv/hover-data
 
 ## 7. Procedure: update the server
 
-1. Get the new version of the repository.
-2. Build the image again (paragraph 2).
-3. Remove the old container and start a new one with the same volume (paragraph 3):
+1. Get the new image (`docker pull`, paragraph 2.1), or get the new version of the repository and
+   build the image again (paragraph 2.2).
+2. Remove the old container and start a new one with the same volume (paragraph 3):
 
    ```sh
    docker stop hover && docker rm hover

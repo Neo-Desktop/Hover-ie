@@ -5,8 +5,13 @@
 #   docker build -t hover-server .
 #   docker run -d -p 8080:8080 -v hover-data:/data hover-server
 
-# Stage 1: build the server program and the release build (dist/).
-FROM golang:1.27-alpine AS build
+# Stage 1: build the server program and the release build (dist/). This stage runs on the
+# platform of the builder and cross-compiles the server for the target platform (TARGETOS,
+# TARGETARCH), thus a multi-platform build does not need an emulator. The release build is the same
+# for all platforms.
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS=linux
+ARG TARGETARCH
 WORKDIR /src
 
 # Download the modules first, so that Docker keeps them while the sources change.
@@ -16,7 +21,7 @@ RUN cd tools/build && go mod download
 COPY . .
 
 # The server has its module (gorilla/websocket) in server/vendor.
-RUN cd server && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/hover-server .
+RUN cd server && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/hover-server .
 RUN cd tools/build && go run . -out /out/dist
 
 # The run stage needs index.html (it marks the game folder), the maze data, the release build and
