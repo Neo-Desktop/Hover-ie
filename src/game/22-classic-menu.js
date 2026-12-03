@@ -481,7 +481,7 @@
 
     // Recordings of the 1995 MIDI songs, each made with a different MIDI synthesizer (Options >
     // Sounds > Music Played On). Each set is a folder of sounds/Retro/music/ with MUSIC1-3.m4a and
-    // .ogg; `available` sets have been recorded (see README, "Music recordings"). The 1995 game
+    // .ogg; `available` sets have been recorded (see docs/ASSETS.md, "Music recordings"). The 1995 game
     // played its music on whatever MIDI device Windows had, most often Microsoft's GS Wavetable
     // synthesizer, which is the default here. The Sound Blaster 16 and ESS AudioDrive played MIDI
     // on their FM synthesizer chips with Windows 95's FM instruments.

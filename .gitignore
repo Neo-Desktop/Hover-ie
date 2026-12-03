@@ -1,4 +1,4 @@
-# The release build (made by tools/build; see README, "Release build").
+# The release build (made by tools/build; see docs/BUILD.md).
 /dist/
 
 # Server programs you build yourself, and the high scores, player records and signing key the
@@ -6,7 +6,7 @@
 /server/bin/
 /server/data/
 
-# Your own sound banks and MT-32 ROMs, used to record the music sets (README, "Music recordings").
+# Your own sound banks and MT-32 ROMs, used to record the music sets (docs/ASSETS.md, "Music recordings").
 # They are copyrighted, so they stay out of the repository; the recordings made with them are in.
 /mt32roms/
 *.sf2

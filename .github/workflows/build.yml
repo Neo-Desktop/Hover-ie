@@ -1,6 +1,6 @@
 # Checks and tests the server, builds it for every system, makes the release build (tools/build),
 # checks the result and uploads it. A tag such as v1.0.0 also publishes it as a GitHub release.
-# See README, "Continuous integration".
+# See docs/BUILD.md, "Continuous integration".
 name: Build
 
 on:
