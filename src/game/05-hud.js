@@ -336,11 +336,17 @@
 
     RetroHud.prototype = Object.create(Hud.prototype);
 
-    // Added in this edition for classic-mode multiplayer, which calls these on the player's HUD.
-    // The 1995 dashboard has no team colours and no clock, so there is nothing to update.
+    /**
+     * Sets the dashboard colour for the team of the player's craft (classic-mode multiplayer).
+     * The 1995 dashboard is red. For the blue team, the "team-blue" class on #hud selects the blue
+     * dashboard images in css/game.css.
+     */
     RetroHud.prototype.onTeamUpdate = function () {
+        var team = this.craft.team;
+        $(this.world.game.getElementById("hud")).toggleClass("team-red", "red" === team).toggleClass("team-blue", "blue" === team);
     };
 
+    /** Does nothing: the 1995 dashboard has no clock. Classic-mode multiplayer calls it. */
     RetroHud.prototype.updateTimeLeft = function (seconds) {
     };
 
