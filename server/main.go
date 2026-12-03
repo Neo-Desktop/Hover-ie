@@ -38,7 +38,7 @@ func main() {
 	matchMinutes := flag.Int("match-minutes", 0, "multiplayer time limit in minutes (0 = play until a team takes every flag)")
 	release := flag.Bool("dist", false, "serve the release build in dist/ (made by tools/build) instead of the readable files")
 	embed := flag.String("embed-origins", "*", "origins whose pages can embed the game without an iframe (embed/hover-embed.js): \"*\" (all), \"\" (none) or a comma-separated list such as https://example.com")
-	scoresFile := flag.String("scores", "", "file for the classic-mode high scores (default: server/data/highscores.json in the project folder)")
+	scoresFile := flag.String("scores", "", "file for the classic-mode high scores (default: server/data/highscores.json in the project folder); the modern-mode files go in the same folder")
 	proxies := flag.String("trusted-proxies", "", "comma-separated addresses or ranges (such as 172.16.0.0/12) of reverse proxies whose X-Forwarded-For header gives the client address; empty: use the address of the connection")
 	maxConns := flag.Int("max-connections", defaultMaxConns, "multiplayer connections the server keeps at one time (0 = no limit)")
 	maxConnsPerIP := flag.Int("max-connections-per-ip", defaultConnsPerIP, "multiplayer connections one client address can have at one time (0 = no limit)")
@@ -80,7 +80,8 @@ func main() {
 		*scoresFile = filepath.Join(dir, "server", "data", "highscores.json")
 	}
 	scores := newHighScores(*scoresFile, mazes)
-	mux.Handle("/api/", newAPI(hub, mazes, scores))
+	modern := newModernHighScores(scores)
+	mux.Handle("/api/", newAPI(hub, mazes, scores, modern))
 	files := "files from " + dir
 	if *release {
 		distDir := filepath.Join(dir, "dist")
@@ -116,20 +117,25 @@ func main() {
 		IdleTimeout:       120 * time.Second,
 		MaxHeaderBytes:    64 << 10,
 	}
-	serveUntilStopped(srv, scores)
+	serveUntilStopped(srv, scores, modern)
 }
 
 // serveUntilStopped runs the HTTP server until the process gets SIGINT or SIGTERM (for example
 // from "docker stop"). It then stops the server, waits up to 10 seconds for open requests and
-// writes the high-score record.
-func serveUntilStopped(srv *http.Server, scores *highScores) {
+// writes the high-score records of each board.
+func serveUntilStopped(srv *http.Server, boards ...*highScores) {
+	flush := func() {
+		for _, b := range boards {
+			b.flush()
+		}
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	errs := make(chan error, 1)
 	go func() { errs <- srv.ListenAndServe() }()
 	select {
 	case err := <-errs:
-		scores.flush()
+		flush()
 		log.Fatal(err)
 	case <-ctx.Done():
 	}
@@ -137,7 +143,7 @@ func serveUntilStopped(srv *http.Server, scores *highScores) {
 	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(shutdown)
-	scores.flush()
+	flush()
 }
 
 // healthPath is the address that tells a health check that the server runs.

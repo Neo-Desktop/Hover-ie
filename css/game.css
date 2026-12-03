@@ -1470,7 +1470,7 @@ div#body {
     top: -175px;
     width: 1997px;
     height: 1132px;
-    background: url(../Images/ui/dash-overlay-blue.a0eec6cb.png)
+    background: url(../Images/ui/dash-overlay-blue-lowered.png)
 }
 
 .modern #radar {
@@ -1485,7 +1485,7 @@ div#body {
 .modern #dash-bottom {
     position: absolute;
     left: -99px;
-    bottom: -100px;
+    bottom: -170px; /* this edition: 70 px lower than the remake (tools/modern-dash/build.py) */
     width: 1428px;
     height: 375px;
     font-family: proxima-nova;
@@ -1510,7 +1510,7 @@ div#body {
     left: 70px;
     top: 50px;
     width: 1080px;
-    height: 575px;
+    height: 645px; /* this edition: the taller view (Hover.dimensions.modern) */
     background-image: -moz-radial-gradient(center center, circle, rgba(60, 35, 120, .25) 25%, rgba(22, 8, 40, .5) 100%);
     background-image: -webkit-radial-gradient(center center, 400px 400px, rgba(60, 35, 120, .25) 25%, rgba(22, 8, 40, .5) 100%);
     background-image: -o-radial-gradient(center center, 400px 400px, rgba(60, 35, 120, .25) 25%, rgba(22, 8, 40, .5) 100%);
@@ -1873,7 +1873,7 @@ div#body {
 .modern #hudButtons {
     position: absolute;
     left: 50%;
-    bottom: 70px;
+    bottom: 0; /* this edition: with the lowered dashboard (the remake had 70px) */
     width: 111px;
     height: 40px;
     margin-left: -55px
@@ -1926,7 +1926,7 @@ div#body {
 }
 
 .modern.team-red #frame {
-    background: url(../Images/ui/dash-overlay-red.4b734fec.png)
+    background: url(../Images/ui/dash-overlay-red-lowered.png)
 }
 
 .modern.team-red #dash-bottom-dials {
@@ -1947,7 +1947,7 @@ div#body {
     left: 70px;
     top: 50px;
     width: 1080px;
-    height: 575px;
+    height: 645px; /* this edition: the taller view (Hover.dimensions.modern) */
     background-image: -moz-radial-gradient(center center, circle, rgba(42, 19, 79, 1) 45%, rgba(22, 8, 40, .95) 100%);
     background-image: -webkit-radial-gradient(center center, 400px 400px, rgba(42, 19, 79, 1) 45%, rgba(22, 8, 40, .95) 100%);
     background-image: -o-radial-gradient(center center, 400px 400px, rgba(42, 19, 79, 1) 45%, rgba(22, 8, 40, .95) 100%);
@@ -4143,4 +4143,213 @@ div#body {
         -webkit-animation: none;
         animation: none
     }
+}
+
+/* This edition: the modern score (src/game/25-modern-score.js). The bar is on top of the dashboard,
+   between the momentum and speed gauges. Its back (#dash-score-back) is behind the frame, thus the
+   red trim of the dashboard is in front of it. It shows only in single player (.has-score). */
+.modern #dash-score-back {
+    display: none;
+    position: absolute;
+    left: -99px;
+    bottom: -170px;
+    width: 1428px;
+    height: 375px;
+    pointer-events: none
+}
+
+.modern #dash-score-back svg {
+    position: absolute;
+    left: 0;
+    top: -70px;
+    overflow: visible
+}
+
+.modern #dash-score {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: -36px;
+    width: 230px;
+    height: 32px;
+    margin-left: -120px; /* 5 px left of the gauges' centre: the centre of the frame's top trim */
+    text-align: center;
+    pointer-events: none
+}
+
+.modern .has-score #dash-score-back, .modern .has-score #dash-score {
+    display: block
+}
+
+.modern #dash-score-label, .modern #dash-score-level {
+    position: absolute;
+    top: 12px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #837aee
+}
+
+.modern #dash-score-label {
+    left: 18px
+}
+
+.modern #dash-score-level {
+    right: 18px;
+    color: #e6e5ff
+}
+
+.modern #dash-score-number {
+    font-family: astronaut-regular;
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 32px;
+    color: #e6e5ff;
+    text-shadow: 0 0 12px rgba(131, 122, 238, .8)
+}
+
+/* Points that you get, for a short time in the middle of the screen. */
+.modern #score-popup {
+    position: absolute;
+    left: 50%;
+    top: 200px;
+    width: 400px;
+    margin-left: -200px;
+    text-align: center;
+    pointer-events: none;
+    font-family: proxima-nova;
+    font-weight: 700;
+    text-transform: uppercase;
+    animation: score-popup 2s ease-out forwards
+}
+
+.modern .score-popup-points {
+    display: block;
+    font-family: astronaut-regular;
+    font-weight: 400;
+    font-size: 44px;
+    color: #ffd45c;
+    text-shadow: 0 0 16px rgba(255, 170, 40, .9)
+}
+
+.modern .score-popup-text {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #ffd45c
+}
+
+@keyframes score-popup {
+    0% {
+        opacity: 0;
+        transform: translateY(12px)
+    }
+    15% {
+        opacity: 1;
+        transform: translateY(0)
+    }
+    70% {
+        opacity: 1;
+        transform: translateY(-8px)
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-24px)
+    }
+}
+
+/* The game-over screen of modern single player: the score, a box for your name and the high scores. */
+.modern #gameMessageView.msg-game-over .msgLarge {
+    padding-top: 40px
+}
+
+.modern #gameMessageView.msg-game-over .msgLargeTitle {
+    font-size: 52px;
+    margin-bottom: 10px
+}
+
+.modern #gameMessageView.msg-game-over .msgLargeText {
+    font-size: 24px
+}
+
+.modern #gameMessageView.msg-game-over .msgButton {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin: 14px auto 0
+}
+
+#gameMessageView.msg-game-over .go-line {
+    display: block;
+    margin-bottom: 6px
+}
+
+#modernHighScoreName {
+    display: block;
+    width: 260px;
+    margin: 4px auto 12px;
+    padding: 6px 10px;
+    border: 2px solid #837aee;
+    border-radius: 6px;
+    background: rgba(20, 8, 44, .8);
+    color: #e6e5ff;
+    font-family: proxima-nova;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center
+}
+
+#modernHighScores {
+    width: 640px;
+    margin: 8px auto 4px;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: 40px;
+    font-family: proxima-nova;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: 0
+}
+
+#modernHighScores li {
+    display: flex;
+    color: #b9b4f2;
+    text-shadow: none;
+    break-inside: avoid
+}
+
+#modernHighScores li.mine {
+    color: #ffd45c
+}
+
+#modernHighScores .hs-rank {
+    width: 30px;
+    text-align: right;
+    margin-right: 12px
+}
+
+#modernHighScores .hs-name {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis
+}
+
+#modernHighScores .hs-score {
+    margin-left: 12px
+}
+
+#modernGameOverHome {
+    display: inline-block;
+    margin-top: 4px;
+    font-family: proxima-nova;
+    font-size: 14px;
+    font-weight: 700;
+    text-shadow: none;
+    color: #837aee;
+    text-decoration: underline;
+    cursor: pointer
 }

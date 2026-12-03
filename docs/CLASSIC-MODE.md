@@ -136,8 +136,9 @@ This is a little slower than your craft. Robots think 20 times each second.
 - **Flags and pods:** Both robot types take your flags. Robots never take pods.
 
 The drones of the modern look use the same rules and collide in the same way. Each drone has its
-own craft. The drones keep the modern models, the modern handling and the modern values for each
-level. The craft that you select (Easy, Normal or Hard) sets how far an attacker sees and how far
+own craft. The drones keep the modern models and the modern handling. The number of drones and
+flags on each level follows the 1995 level table, as in classic mode. Refer to
+[MODERN-MODE.md](MODERN-MODE.md), paragraph 1.1. The craft that you select (Easy, Normal or Hard) sets how far an attacker sees and how far
 ahead drones plan.
 
 In the debug view, the stats line shows the task of each robot. Refer to

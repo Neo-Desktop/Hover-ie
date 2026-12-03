@@ -136,6 +136,9 @@
         return { perCapturedFlag: row[difficulty], perRemainingFlag: row[3 + difficulty], levelBonus: row[6 + difficulty] };
     }
 
+    /** Added in this edition: the 1995 points table, shared with modern mode (25-modern-score.js). */
+    Hover.classicScoreRow = scoreRow;
+
     /** Whether the start-up Quick Help has been shown on this visit. */
     var quickHelpShown = false;
 
@@ -248,6 +251,34 @@
             done();
         }, done);
     }
+
+    /**
+     * Added in this edition: this browser's player for modern mode (25-modern-score.js). Both modes
+     * use one player id from the server and one name for the high scores.
+     */
+    Hover.highScorePlayer = {
+        /** Gets a player id from the server if this browser has none yet, then calls done. */
+        ensure: function (done) {
+            ensurePlayer(done);
+        },
+        /** The signed player id, or "" without one. */
+        id: function () {
+            return player.id;
+        },
+        /** The name last typed for the high scores. */
+        name: function () {
+            return player.name;
+        },
+        /** Keeps `name` as the name for the next high score. */
+        setName: function (name) {
+            player.name = name;
+            player.save();
+        },
+        /** Whether the high-score server is known to be absent (false), present (true) or not asked yet (null). */
+        serverAvailable: function () {
+            return ranked.available;
+        }
+    };
 
     function rankedNewGame(level, difficulty, startAt, mazeId) {
         ranked.session = null;

@@ -34,7 +34,7 @@ Windows, macOS and Linux. Refer to [BUILD.md](BUILD.md).
 | `-root <folder>` | Sets the repository root, which holds `index.html`. By default, the server finds it automatically. |
 | `-addr :9000` | Uses a different port. The default port is 8080. |
 | `-match-minutes 10` | Gives multiplayer games a time limit. By default, a game continues until a team takes all the flags. |
-| `-scores <file>` | Keeps the high scores in a different file. Refer to [SERVER.md](SERVER.md). |
+| `-scores <file>` | Keeps the classic high scores in a different file. The modern high scores go in the same folder. Refer to [SERVER.md](SERVER.md). |
 | `-dist` | Sends the release build from `dist/`. Refer to [BUILD.md](BUILD.md). |
 | `-embed-origins` | Limits the websites that can embed the game, and the websites that can open a multiplayer WebSocket. Refer to [EMBEDDING.md](EMBEDDING.md). |
 | `-trusted-proxies <list>` | Names the reverse proxies (addresses or ranges, for example `172.16.0.0/12`). For a request from one of them, the server gets the client address from `X-Forwarded-For`. Refer to [DOCKER.md](DOCKER.md). |

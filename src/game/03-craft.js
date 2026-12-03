@@ -1115,6 +1115,8 @@ Flag.prototype.capture = function (craft) {
         this.onCaptured.call(this, craft);
         if (Hover.retro && craft === true && this.team != this.world.team && Hover.classicFlagCaptured) {
             Hover.classicFlagCaptured(this); // this edition: the 1995 points for a robot flag
+        } else if (!Hover.retro && craft === true && this.team != this.world.team && Hover.modernFlagCaptured) {
+            Hover.modernFlagCaptured(this); // this edition: the same points in modern mode (25-modern-score.js)
         }
         var self = this;
         if (allFlagsCaptured("red") || allFlagsCaptured("blue")) {

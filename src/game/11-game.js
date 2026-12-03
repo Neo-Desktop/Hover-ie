@@ -54,6 +54,26 @@ Game.prototype.getElementById = function (id) {
 };
 
 /**
+ * Added in this edition: makes `camera` show dimensions.EXTRA_BOTTOM more rows below the remake's
+ * view (the modern dashboard is lower). The camera's frustum grows by the extra rows at the top and
+ * at the bottom, and the view offset keeps only the rows from the remake's top edge down. Thus the
+ * picture above the new rows does not change. Does nothing when EXTRA_BOTTOM is not set.
+ */
+Game.prototype.extendViewDown = function (camera) {
+    var extra = this.dimensions.EXTRA_BOTTOM || 0;
+    if (!extra) {
+        return;
+    }
+    var width = this.dimensions.WIDTH,
+        baseHeight = this.dimensions.HEIGHT - extra,
+        fullHeight = baseHeight + 2 * extra;
+    var halfAngle = this.dimensions.VIEW_ANGLE * Math.PI / 360;
+    camera.fov = 2 * Math.atan(Math.tan(halfAngle) * fullHeight / baseHeight) * 180 / Math.PI;
+    camera.aspect = width / fullHeight;
+    camera.setViewOffset(width, fullHeight, 0, extra, width, baseHeight + extra);
+};
+
+/**
  * Called once the maze data and its texture scheme are loaded: builds the renderer, cameras,
  * scenes, background cylinder, World, the player's craft and controllers, lights and the
  * glow (HyperColor) post-processing quad.
@@ -74,6 +94,8 @@ Game.prototype.mapLoaded = function (mazeData) {
     var camera = new THREE.PerspectiveCamera(this.dimensions.VIEW_ANGLE, this.dimensions.ASPECT, this.dimensions.NEAR, this.dimensions.FAR);
     this.camera = camera;
     this.shortCamera = new THREE.PerspectiveCamera(this.dimensions.VIEW_ANGLE, this.dimensions.ASPECT, this.dimensions.NEAR, this.dimensions.FAR_SHORT * (Hover.arm ? 0.25 : 1));
+    this.extendViewDown(camera);
+    this.extendViewDown(this.shortCamera);
     var scene = new THREE.Scene();
     var particleScene = new THREE.Scene();
     this.scene = scene;
@@ -712,8 +734,12 @@ SinglePlayerGame.prototype.spawnDrones = function () {
         player = this.craft,
         difficulty = Profiles.modernDifficultyOf(this.craftProfile);
     var spots = _.shuffle(world.droneLocations);
-    var flagHunterCount = Math.min(6, Math.floor(this.level / 3 + 1));
-    var attackerCount = Math.min(6, Math.floor(this.level / 3 + 0.5));
+    // This edition: the numbers of drones follow the 1995 level table, as in classic mode. The
+    // remake had min(6, floor(level / 3 + 1)) flag hunters and min(6, floor(level / 3 + 0.5))
+    // attackers, and every level of a game was level 1.
+    var row = classicLevelRow(this.level);
+    var attackerCount = row[0];
+    var flagHunterCount = row[1];
     function spawn(count, kind) {
         for (var i = 0; i < count && spots.length; i++) {
             var spot = spots.shift();
@@ -740,6 +766,18 @@ var CLASSIC_LEVELS = [
     [4, 3, 6], [4, 3, 6], [4, 3, 6], [5, 4, 6], [5, 4, 6], [5, 4, 6], [6, 4, 6], [6, 4, 6], [6, 4, 6]
 ];
 
+/**
+ * Added in this edition: the row of CLASSIC_LEVELS for `level` (1-based): [attackers, flag hunters,
+ * flags per team]. From level 17 on, the last three rows repeat.
+ */
+function classicLevelRow(level) {
+    var index = Math.max(0, (level || 1) - 1);
+    if (index >= 16) {
+        index = 15 + index % 3;
+    }
+    return CLASSIC_LEVELS[index];
+}
+
 /** The 1995 "spot taken" distance: nothing is placed within 80 units of something already placed. */
 var CLASSIC_SPOT_CLEARANCE = 80;
 
@@ -752,11 +790,7 @@ var CLASSIC_SPOT_CLEARANCE = 80;
 SinglePlayerGame.prototype.spawnClassicLevel = function () {
     var world = this.world,
         scene = this.scene;
-    var index = Math.max(0, (this.level || 1) - 1);
-    if (index >= 16) {
-        index = 15 + index % 3;
-    }
-    var row = CLASSIC_LEVELS[index];
+    var row = classicLevelRow(this.level);
     var taken = [{
         X: this.camera.position.x,
         Z: this.camera.position.z
@@ -838,8 +872,25 @@ SinglePlayerGame.prototype.spawnClassicLevel = function () {
     });
 };
 
-/** Spawns a random selection of RED and BLUE flags (3..6 per team, growing with the level). */
+/**
+ * Spawns a random selection of RED and BLUE flags.
+ *
+ * This edition: the number of flags for each team follows the 1995 level table (3 to 6), as in
+ * classic mode; the remake had min(6, floor(level / 3 + 3)). When the high-score server keeps the
+ * modern scores, it decides where the flags go (Hover.modernFlagPlan, 25-modern-score.js).
+ */
 SinglePlayerGame.prototype.spawnFlags = function () {
+    var plan = Hover.modernFlagPlan ? Hover.modernFlagPlan(this.mazeId) : null;
+    if (plan) {
+        var spots = this.world.getFlagLocations(),
+            world = this.world;
+        _.each(plan.red.concat(plan.blue), function (index) {
+            if (spots[index]) {
+                world.spawnFlag(spots[index]);
+            }
+        });
+        return;
+    }
     function pickFlags(team) {
         return _.chain(flagLocations).filter(function (location) {
             return location.Team == team;
@@ -849,7 +900,7 @@ SinglePlayerGame.prototype.spawnFlags = function () {
     }
 
     var self = this;
-    var flagsPerTeam = Math.min(6, Math.floor(this.level / 3 + 3));
+    var flagsPerTeam = classicLevelRow(this.level)[2];
     var flagLocations = self.world.getFlagLocations();
     _.each(_.union(pickFlags("RED"), pickFlags("BLUE")), function (location) {
         self.world.spawnFlag(location);

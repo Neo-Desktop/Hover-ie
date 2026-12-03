@@ -15,7 +15,7 @@ To start the server and for its options, refer to [RUNNING.md](RUNNING.md).
 | `hub.go` | The multiplayer games. |
 | `api.go` | The scoreboard API and the maze API. |
 | `mazes.go` | Reads the mazes from `scripts/mazes.js`. |
-| `highscores.go` | The classic-mode high scores. |
+| `highscores.go` | The high scores of classic mode and modern mode. |
 | `cors.go` | The CORS headers for the embed loader. Refer to [EMBEDDING.md](EMBEDDING.md). |
 | `proxy.go` | The client address behind a reverse proxy, and the security headers. |
 
@@ -25,16 +25,33 @@ without regard to case.
 
 ## 2. High scores
 
-The server keeps the classic-mode high scores in `server/data/highscores.json`. The `-scores
-<file>` option puts them in a different file.
+The server keeps two high-score boards: one for classic mode and one for modern mode. Each board
+has its own files:
 
-The server also keeps:
+| Board | Address | Table | Record of all games |
+|---|---|---|---|
+| Classic mode | `api/classic/` | `server/data/highscores.json` | `server/data/results.json` |
+| Modern mode | `api/modern/` | `server/data/modern-highscores.json` | `server/data/modern-results.json` |
 
-- a longer named board of the best 100 games. A score that is sufficient for this board asks
-  for a name;
-- a record of each finished, checked game (`server/data/results.json`).
+The `-scores <file>` option puts the classic table in a different file. The other files go in the
+same folder.
 
-For the High Scores box in the game, refer to [CLASSIC-MODE.md](CLASSIC-MODE.md), paragraph 7.
+Each board keeps:
+
+- a named board of the best 100 games. A score that is sufficient for this board asks for a name;
+- a record of each finished, checked game.
+
+The two boards use the same requests and the same score checks (paragraph 2.1). These are the
+differences:
+
+- The classic game has a start countdown of 2 seconds. Thus the first flag of a classic level
+  must come 2 seconds later. The modern game has no countdown.
+- The modern board does not give player ids. A `player` request to `api/modern/` goes to the
+  classic board. Thus a player has one id and one default name for both modes.
+
+For the High Scores box of classic mode, refer to [CLASSIC-MODE.md](CLASSIC-MODE.md),
+paragraph 7. For the game-over screen of modern mode, refer to [MODERN-MODE.md](MODERN-MODE.md),
+paragraph 4.
 
 ### 2.1 Score checks
 
@@ -124,8 +141,10 @@ The server keeps these files in `server/data/` by default. Git does not track th
 
 | File | Contents |
 |---|---|
-| `highscores.json` | The high scores. |
-| `results.json` | All finished, checked games. |
+| `highscores.json` | The classic high scores. |
+| `results.json` | All finished, checked classic games. The count of player ids. |
+| `modern-highscores.json` | The modern high scores. |
+| `modern-results.json` | All finished, checked modern games. |
 | `player-key` | The key that signs the player ids. Keep this file secret. |
 
 The server writes the count of player ids at most 30 seconds after it changes, and when it stops.

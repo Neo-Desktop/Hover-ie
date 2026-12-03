@@ -18,15 +18,17 @@ import (
 //	GET  api/SchemeAPI/Name/<name>      one scheme by name
 //	POST api/MazeAPI/New, SaveMaze      the old maze editor's save calls (not available here)
 //	     api/classic/...                classic-mode high scores (highscores.go; added in this edition)
+//	     api/modern/...                 modern-mode high scores, the same requests (added in this edition)
 type api struct {
 	hub    *hoverHub
 	mazes  *mazeData
 	scores *highScores
+	modern *highScores
 }
 
 // newAPI makes the handler of the /api/ addresses.
-func newAPI(hub *hoverHub, mazes *mazeData, scores *highScores) *api {
-	return &api{hub: hub, mazes: mazes, scores: scores}
+func newAPI(hub *hoverHub, mazes *mazeData, scores, modern *highScores) *api {
+	return &api{hub: hub, mazes: mazes, scores: scores, modern: modern}
 }
 
 var jsonpCallback = regexp.MustCompile(`^[A-Za-z_$][\w$.]*$`)
@@ -47,6 +49,9 @@ func (a *api) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case head == "classic" && len(parts) == 2 && a.scores != nil:
 		a.scores.ServeHTTP(w, r, sub, func(v any) { a.reply(w, r, v) })
+
+	case head == "modern" && len(parts) == 2 && a.modern != nil:
+		a.modern.ServeHTTP(w, r, sub, func(v any) { a.reply(w, r, v) })
 
 	case head == "scoreboard" && len(parts) == 2:
 		id, _ := strconv.Atoi(parts[1])

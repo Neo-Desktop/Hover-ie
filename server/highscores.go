@@ -241,6 +241,8 @@ func (h *highScores) rankOf(score int) (rank, total int) {
 type highScores struct {
 	mu          sync.Mutex
 	path        string
+	startHold   time.Duration // the start countdown before anything moves (classic: 2 s; modern: none)
+	ids         *highScores   // when set, the board that issues player ids (the modern board uses the classic one's)
 	table       []highScoreEntry
 	sessions    map[string]*classicSession
 	starts      map[string][]time.Time // new games per address and per player, for the hourly limits
@@ -255,13 +257,29 @@ type highScores struct {
 	startsPruned time.Time // when expire last removed the old hourly counts
 }
 
-// newHighScores loads the high-score table, the signing key and the record of all games from the
-// folder of path.
+// newHighScores loads the classic-mode high-score table, the signing key and the record of all games
+// from the folder of path.
 func newHighScores(path string, mazes *mazeData) *highScores {
-	h := &highScores{path: path, sessions: map[string]*classicSession{}, starts: map[string][]time.Time{}, mazes: mazes, now: time.Now}
+	return newBoard(path, filepath.Join(filepath.Dir(path), "results.json"), mazes, classicStartHold, nil)
+}
+
+// newModernHighScores loads the modern-mode board: its own table (modern-highscores.json) and record
+// of all games (modern-results.json) in the folder of the classic table. It checks games with the
+// same rules as classic mode, but the modern game has no start countdown. Player ids come from the
+// classic board, thus a player has one id and one default name for both modes.
+func newModernHighScores(classic *highScores) *highScores {
+	dir := filepath.Dir(classic.path)
+	return newBoard(filepath.Join(dir, "modern-highscores.json"), filepath.Join(dir, "modern-results.json"), classic.mazes, 0, classic)
+}
+
+// newBoard loads one high-score board: the table at path, the record of all games at resultsPath and
+// the signing key (player-key) in the folder of path.
+func newBoard(path, resultsPath string, mazes *mazeData, startHold time.Duration, ids *highScores) *highScores {
+	h := &highScores{path: path, sessions: map[string]*classicSession{}, starts: map[string][]time.Time{}, mazes: mazes, now: time.Now,
+		startHold: startHold, ids: ids}
 	h.load()
 	h.secret = loadSecret(filepath.Join(filepath.Dir(path), "player-key"))
-	h.resultsPath = filepath.Join(filepath.Dir(path), "results.json")
+	h.resultsPath = resultsPath
 	h.loadResults()
 	return h
 }
@@ -469,6 +487,11 @@ func (h *highScores) ServeHTTP(w http.ResponseWriter, r *http.Request, action st
 		http.Error(w, "POST only", http.StatusMethodNotAllowed)
 		return
 	}
+	if action == "player" && h.ids != nil {
+		// One player id for both modes: the board that issues ids answers.
+		h.ids.ServeHTTP(w, r, action, reply)
+		return
+	}
 	var req struct {
 		Session    string `json:"session"`
 		Seq        int    `json:"seq"`
@@ -595,7 +618,7 @@ func (h *highScores) apply(s *classicSession, action string, mazeID, difficulty,
 		f := s.maze.Flags[flag]
 		need := time.Duration(math.Hypot(f.X-s.lastX, f.Z-s.lastZ) / classicTopSpeed[s.difficulty] * float64(time.Second))
 		if s.firstPending {
-			need += classicStartHold
+			need += h.startHold
 		}
 		if now.Sub(s.lastTime)+classicLatencyAllow < need {
 			return errRefused // faster than the craft can go

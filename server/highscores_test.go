@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -16,6 +17,8 @@ type scoreServer struct {
 	t      *testing.T
 	api    *api
 	scores *highScores
+	modern *highScores
+	prefix string // "classic" (the default) or "modern": the board the requests go to
 	clock  time.Time
 	player string // this test browser's id, sent with each new game unless the test sets one
 }
@@ -28,7 +31,9 @@ func newScoreServer(t *testing.T) *scoreServer {
 	s := &scoreServer{t: t, clock: time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)}
 	s.scores = newHighScores(filepath.Join(t.TempDir(), "highscores.json"), mazes)
 	s.scores.now = func() time.Time { return s.clock }
-	s.api = newAPI(nil, mazes, s.scores)
+	s.modern = newModernHighScores(s.scores)
+	s.modern.now = s.scores.now
+	s.api = newAPI(nil, mazes, s.scores, s.modern)
 	_, reply := s.post("player", map[string]any{})
 	s.player, _ = reply["player"].(string)
 	if s.player == "" {
@@ -42,7 +47,11 @@ func (s *scoreServer) post(action string, body map[string]any) (int, map[string]
 		body["player"] = s.player
 	}
 	data, _ := json.Marshal(body)
-	req := httptest.NewRequest(http.MethodPost, "/api/classic/"+action, bytes.NewReader(data))
+	prefix := s.prefix
+	if prefix == "" {
+		prefix = "classic"
+	}
+	req := httptest.NewRequest(http.MethodPost, "/api/"+prefix+"/"+action, bytes.NewReader(data))
 	req.RemoteAddr = "192.0.2.1:5000"
 	rec := httptest.NewRecorder()
 	s.api.ServeHTTP(rec, req)
@@ -250,5 +259,55 @@ func TestClassicPlayerNumbers(t *testing.T) {
 	}
 	if _, again := s.post("player", map[string]any{"player": s.player}); again["number"] != nil {
 		t.Fatalf("a known player isn't counted again: %v", again)
+	}
+}
+
+// TestModernBoard checks the modern-mode board: it takes the classic player id, it has no start
+// countdown, and its scores stay out of the classic table and record.
+func TestModernBoard(t *testing.T) {
+	s := newScoreServer(t)
+	s.prefix = "modern"
+
+	// The player request goes to the classic board: the same id comes back.
+	if _, reply := s.post("player", map[string]any{"player": s.player}); reply["player"] != s.player {
+		t.Fatalf("the modern board should keep the classic id, got %v", reply)
+	}
+
+	code, start := s.post("session", map[string]any{"level": 1, "difficulty": 0, "mazeId": 44})
+	if code != 200 {
+		t.Fatalf("session: %d", code)
+	}
+	id := start["session"].(string)
+	session := s.modern.sessions[id]
+	first := ints(start["blue"])[0]
+	f := session.maze.Flags[first]
+	// Just over the drive time at full speed: allowed without the classic 2-second countdown.
+	drive := time.Duration(math.Hypot(f.X-session.lastX, f.Z-session.lastZ) / classicTopSpeed[0] * float64(time.Second))
+	s.clock = s.clock.Add(drive)
+	if code, reply := s.post("capture", map[string]any{"session": id, "seq": 1, "flag": first}); code != 200 || reply["score"] != 900.0 {
+		t.Fatalf("modern capture: %d %v", code, reply)
+	}
+	if _, reply := s.post("finish", map[string]any{"session": id}); reply["score"] != 900.0 {
+		t.Fatalf("finish: %v", reply)
+	}
+	if len(s.modern.results.Scores) != 16 || len(s.scores.results.Scores) != 15 {
+		t.Fatalf("the modern score should go only to the modern record: modern %d, classic %d",
+			len(s.modern.results.Scores), len(s.scores.results.Scores))
+	}
+	if filepath.Base(s.modern.path) != "modern-highscores.json" || filepath.Base(s.modern.resultsPath) != "modern-results.json" {
+		t.Fatalf("modern files: %s, %s", s.modern.path, s.modern.resultsPath)
+	}
+
+	// The same capture time on the classic board is refused: it has the start countdown.
+	s.prefix = "classic"
+	_, start = s.post("session", map[string]any{"level": 1, "difficulty": 0, "mazeId": 44})
+	id = start["session"].(string)
+	session = s.scores.sessions[id]
+	first = ints(start["blue"])[0]
+	f = session.maze.Flags[first]
+	drive = time.Duration(math.Hypot(f.X-session.lastX, f.Z-session.lastZ) / classicTopSpeed[0] * float64(time.Second))
+	s.clock = s.clock.Add(drive)
+	if code, _ := s.post("capture", map[string]any{"session": id, "seq": 1, "flag": first}); code != http.StatusForbidden {
+		t.Fatalf("classic capture without the countdown should be refused, got %d", code)
 	}
 }

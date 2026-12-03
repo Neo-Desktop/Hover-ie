@@ -647,9 +647,13 @@ Hover.dimensions.retro = {
     FAR: 25000,
     FAR_SHORT: 10000
 };
+// This edition: the modern dashboard sits 70 px lower than in the remake, and the view grows by
+// 70 px at the bottom (EXTRA_BOTTOM). The picture above those 70 px is the same as before: the
+// cameras keep the remake's 575 px frustum and add the extra rows below it (Game.extendViewDown).
 Hover.dimensions.modern = {
     WIDTH: 1080,
-    HEIGHT: 575,
+    HEIGHT: 645,
+    EXTRA_BOTTOM: 70,
     ASPECT: 1080 / 575,
     VIEW_ANGLE: 45,
     NEAR: 45,
