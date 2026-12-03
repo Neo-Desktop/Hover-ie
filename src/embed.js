@@ -22,8 +22,8 @@
 //     own text boxes and keys stay the page's).
 //   - $(window).width() and .height() give the game root's size, and a "resize" event goes to
 //     the window handlers when the game root changes size.
-//   - jQuery.contains() follows shadow roots up to their host element (jQuery 1.10 thinks that
-//     an element in a shadow root is not on the page, and so hides it or measures it as 0).
+//   - jQuery.contains() follows shadow roots up to their host element (without this, jQuery
+//     thinks that an element in a shadow root is not on the page).
 // It must load after the libraries (jQuery, Modernizr, Detectizr) and before the game.
 (function (window, document) {
     "use strict";

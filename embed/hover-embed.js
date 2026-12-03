@@ -25,7 +25,7 @@
  *     touch the game, and the game's style sheets do not touch the page.
  *   - The loader reads the game host's index.html, gets the scripts and style sheets that it
  *     lists, and runs the scripts as one script in a private scope. The libraries of the game
- *     (jQuery 1.10, underscore, Backbone, three.js, ...) stay in that scope: the page keeps its
+ *     (jQuery, underscore, Backbone, three.js, ...) stay in that scope: the page keeps its
  *     own jQuery, $, _ and Backbone, if it has them.
  *   - The game host must send CORS headers (the Go server in server/ does this).
  *   - Only one game can run on a page.
@@ -238,10 +238,18 @@
             if (address && !/^(data:|blob:|[a-z][a-z0-9+.\-]*:|\/\/|#)/i.test(address)) {
                 address = new URL(address, sheetUrl).href;
             }
-            out += 'url("' + address.replace(/"/g, '\\"') + '")';
+            out += 'url("' + cssString(address) + '")';
             last = pattern.lastIndex;
         }
         return out + change(text.substring(last));
+    }
+
+    /**
+     * Escapes a text for use in a double-quoted CSS string: puts a backslash before each
+     * backslash and each double quote, and writes line breaks as CSS escapes.
+     */
+    function cssString(text) {
+        return text.replace(/[\\"]/g, "\\$&").replace(/\n/g, "\\a ").replace(/\r/g, "\\d ");
     }
 
     /** Uses container units in place of viewport units: the game's area is the game root. */

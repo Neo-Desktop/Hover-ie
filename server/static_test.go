@@ -66,3 +66,30 @@ func TestReleaseFilesCaching(t *testing.T) {
 		}
 	}
 }
+
+// TestReleaseName checks that releaseName gives only names of files directly in the release
+// build's folder, and refuses paths that go out of that folder.
+func TestReleaseName(t *testing.T) {
+	cases := []struct {
+		path string
+		name string
+		ok   bool
+	}{
+		{"/", "index.html", true},
+		{"/index.html", "index.html", true},
+		{"/hover-embed.js", embedLoader, true},
+		{"/embed/hover-embed.js", embedLoader, true},
+		{"/script.0123456789ab.js", "script.0123456789ab.js", true},
+		{"/../script.0123456789ab.js", "script.0123456789ab.js", true},
+		{"/../../etc/passwd", "", false},
+		{"/a/script.0123456789ab.js", "", false},
+		{"/..%2fscript.0123456789ab.js", "", false},
+		{"/notes.txt", "", false},
+	}
+	for _, c := range cases {
+		name, ok := releaseName(c.path)
+		if name != c.name || ok != c.ok {
+			t.Errorf("releaseName(%q) = %q, %v; want %q, %v", c.path, name, ok, c.name, c.ok)
+		}
+	}
+}

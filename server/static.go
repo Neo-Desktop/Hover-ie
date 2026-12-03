@@ -170,22 +170,34 @@ const embedLoader = "hover-embed.js"
 
 var fingerprintedFile = regexp.MustCompile(`^[a-z]+\.[0-9a-f]{12}\.(js|css|pack)$`)
 
+// releaseName gives the name in the release build of the file that a request path names. It
+// gives false when the release build does not serve that path. The name is "index.html",
+// embedLoader or a name that fingerprintedFile matches; it never has a "/" or "..", so it is
+// always a file directly in the release build's folder.
+func releaseName(urlPath string) (string, bool) {
+	name := strings.TrimPrefix(path.Clean("/"+urlPath), "/")
+	switch name {
+	case "", "index.html":
+		return "index.html", true
+	case embedLoader, "embed/hover-embed.js":
+		// The embed loader keeps the address it has with the readable files
+		// (embed/hover-embed.js); the release build has it as hover-embed.js.
+		return embedLoader, true
+	}
+	if fingerprintedFile.MatchString(name) {
+		return name, true
+	}
+	return "", false
+}
+
 // ServeHTTP sends a file of the release build, with its caching headers.
 func (d releaseFiles) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-	name := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
-	if name == "" {
-		name = "index.html"
-	}
-	// The embed loader keeps the address it has with the readable files (embed/hover-embed.js);
-	// the release build has it as hover-embed.js.
-	if name == "embed/hover-embed.js" {
-		name = embedLoader
-	}
-	if name != "index.html" && name != embedLoader && !fingerprintedFile.MatchString(name) {
+	name, ok := releaseName(r.URL.Path)
+	if !ok {
 		http.NotFound(w, r)
 		return
 	}

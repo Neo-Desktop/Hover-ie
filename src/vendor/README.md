@@ -15,7 +15,7 @@ three.js last.
 
 | # | File | Library / version | Source of this copy | Licence |
 |---|------|-------------------|---------------------|---------|
-| 1 | `jquery-1.10.2.js` | jQuery 1.10.2 | https://code.jquery.com/jquery-1.10.2.js | MIT |
+| 1 | `jquery-3.8.0.js` | jQuery 3.8.0 (the game shipped with 1.10.2; see notes) | https://registry.npmjs.org/jquery/-/jquery-3.8.0.tgz, file `package/dist/jquery.js` | MIT |
 | 2 | `typedarray.js` | Typed Array polyfill (ArrayBuffer, *Array, DataView for old IE) by Joshua Bell, commit `bcdd09c29773` (2013-09-02, "Round to even") | https://raw.githubusercontent.com/inexorabletash/polyfill/bcdd09c29773/typedarray.js | MIT (Linden Research, Joshua Bell) |
 | 3 | `modernizr-2.6.2.js` | Modernizr 2.6.2, full development build (superset of the game's custom build, see notes) | https://raw.githubusercontent.com/Modernizr/Modernizr/v2.6.2/modernizr.js | MIT / BSD (bundled html5shiv 3.6.1: MIT / GPL2) |
 | 4 | `yepnope-1.5.4.js` | yepnope.js 1.5.4 (file header says "1.5.4pre"; identical to cdnjs `yepnope/1.5.4/yepnope.js`) | https://raw.githubusercontent.com/SlexAxton/yepnope.js/v1.5.4/yepnope.js | WTFPL / MIT / BSD |
@@ -29,7 +29,7 @@ three.js last.
 | 12 | `PxLoaderSound.js` | PxLoader SoundManager2 plugin, same commit | …/PxLoader/3386ff5873b2/PxLoaderSound.js | MIT |
 | 13 | `PxLoaderVideo.js` | PxLoader video plugin, same commit | …/PxLoader/3386ff5873b2/PxLoaderVideo.js | MIT |
 | 14 | `jquery.pxtouch.js` | PxTouch (jQuery pointer/gesture special events), commit `25094b15873e` (2013-09-18): the 8 files of `js/` concatenated in the gruntfile order | https://github.com/thinkpixellab/PxTouch/tree/25094b15873e/js | MIT (Pixel Lab; licence text in the repo README) |
-| 15 | `jquery.signalR-2.0.3.js` | ASP.NET SignalR jQuery client 2.0.3 (kept byte-identical, CRLF line endings) | https://ajax.aspnetcdn.com/ajax/signalr/jquery.signalr-2.0.3.js | Apache-2.0 (Microsoft Open Technologies) |
+| 15 | `jquery.signalR-2.0.3.js` | ASP.NET SignalR jQuery client 2.0.3 (one line changed for jQuery 3, marked `HOVER PATCH`, see notes) | https://ajax.aspnetcdn.com/ajax/signalr/jquery.signalr-2.0.3.js | Apache-2.0 (Microsoft Open Technologies) |
 | 16 | `jquery.easing-1.3.js` | jQuery Easing 1.3 (George McGinley Smith) | http://gsgd.co.uk/sandbox/jquery/easing/jquery.easing.1.3.js | BSD-3-Clause |
 | 17 | `jquery.fadeInLetters.js` | `$.fn.fadeInLetters` text "scramble" reveal effect — no published source; **hand de-minified** from the bundle. A modified copy of "Shuffle Letters" 1.0 by Martin Angelov | bundle `game-libs.922bbe8e.js`, last module; original plugin: http://tutorialzine.com/2011/09/shuffle-letters-effect-jquery/ | MIT (Shuffle Letters) |
 | 18 | `three-r61.js` | three.js r61 `build/three.js` **plus the game's patches** (marked `HOVER PATCH`) | https://raw.githubusercontent.com/mrdoob/three.js/r61/build/three.js | MIT |
@@ -115,6 +115,16 @@ Nothing in the bundle is left without a vendor file.
   local jQuery object (it would throw a ReferenceError unless a global `el` exists). The game's
   script never calls `fadeInLetters`, so the bug is inert; it is documented in the file instead of
   fixed.
+- **jQuery**: the game shipped with jQuery 1.10.2. This copy is jQuery 3.8.0, the latest 3.x
+  release. jQuery 1.10.2 has known security problems (CVE-2019-11358, prototype pollution in
+  `jQuery.extend`; CVE-2020-11022 and CVE-2020-11023, cross-site scripting in `.html()`).
+  jQuery 4 is not used, because it removes functions that the SignalR client uses
+  (`$.isArray`, `$.type`, `$.isFunction`). Changes for jQuery 3:
+  1. jQuery 3 has no `.load(handler)` event shortcut. One line of
+     `jquery.signalR-2.0.3.js` used it; it now uses `.on("load", handler)` and is marked
+     `// HOVER PATCH`. This is the same change as in SignalR 2.2.2.
+  2. No other change was necessary. The functions that jQuery 3 marks as deprecated (`.bind`,
+     `$.proxy`, `$.isArray`, `$.type`, `$.isFunction`) are still in jQuery 3.8.0.
 - **three.js**: `scripts/three.min.js` is not the official r61 minified build. Comparing it class by
   class with the official `build/three.js` showed these game patches, all re-applied in
   `three-r61.js` and marked `// HOVER PATCH`:
