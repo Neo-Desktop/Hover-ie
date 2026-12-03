@@ -3,8 +3,6 @@
 This document describes the Go server in `server/`. The server replaces the original Azure
 backend. It sends the game files, keeps the high scores and runs the multiplayer games.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 To start the server and for its options, refer to [RUNNING.md](RUNNING.md).
 
 ## 1. Parts of the server

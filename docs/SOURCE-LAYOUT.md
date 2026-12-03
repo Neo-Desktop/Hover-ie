@@ -2,8 +2,6 @@
 
 This document describes the files and folders of the repository.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 | Path | Contents |
 |---|---|
 | `index.html` | The page. It loads the readable libraries, the maze data, the asset list and the game. |
@@ -21,7 +19,6 @@ The text follows ASD-STE100 Simplified Technical English.
 | `tools/desktop-icons/` | Makes the picture of the classic desktop link icons. Refer to [CLASSIC-MODE.md](CLASSIC-MODE.md), paragraph 9. |
 | `tools/modern-header-links/` | Makes the picture of the syd.yt and GitHub links in the modern game header. Refer to [RUNNING.md](RUNNING.md), paragraph 5. |
 | `css/`, `fonts/`, `Images/`, `3d/`, `sounds/` | Assets. |
-| `ieflyout/` | The original promo flyout. This edition does not show it. |
 | `docs/` | The technical documentation. |
 | `.github/workflows/build.yml` | The GitHub build. Refer to [BUILD.md](BUILD.md). |
 | `Dockerfile`, `.dockerignore` | The container image of the server. Refer to [DOCKER.md](DOCKER.md). |

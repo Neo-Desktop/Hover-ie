@@ -2,8 +2,6 @@
 
 This document tells you how to start the Go server and play the game on your computer.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 ## 1. Requirements
 
 - Go 1.25 or later.

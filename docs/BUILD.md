@@ -2,8 +2,6 @@
 
 This document describes the release build and the GitHub build.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 ## 1. Release build
 
 The release build is for a game on the internet. `tools/build` changes the readable files into

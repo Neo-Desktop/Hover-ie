@@ -3,8 +3,6 @@
 This document tells you how to build the container image of the Hover! server and how to run it
 on your own server.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 ## 1. Contents of the image
 
 The `Dockerfile` in the repository root builds the image in two stages:

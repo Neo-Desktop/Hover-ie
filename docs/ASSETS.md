@@ -3,8 +3,6 @@
 This document describes the assets of the game: the restored assets, the assets from the 1995
 game, the missing assets and the music recordings.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 ## 1. Restored assets
 
 This rebuild restored these assets from the Wayback Machine:

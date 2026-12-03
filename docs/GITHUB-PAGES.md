@@ -2,8 +2,6 @@
 
 This document tells you how to publish the single-player build of Hover! on GitHub Pages.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 ## 1. Summary
 
 - GitHub Pages is a static host. It sends files only. It cannot run the Go server in `server/`.

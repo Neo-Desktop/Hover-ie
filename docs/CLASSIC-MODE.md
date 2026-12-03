@@ -3,8 +3,6 @@
 This document describes classic mode. Classic mode gives Hover! the look, the controls and the
 rules of the 1995 Windows game. The data and the rules come from the original `HOVER.EXE`.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 To open classic mode, refer to [RUNNING.md](RUNNING.md), paragraph 4.
 
 ## 1. Handling
