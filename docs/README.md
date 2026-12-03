@@ -1,7 +1,6 @@
 # Hover! technical documentation
 
-This folder has the technical documentation for the Hover! readable source edition. The text
-follows ASD-STE100 Simplified Technical English.
+This folder has the technical documentation for the Hover! readable source edition.
 
 | Document | Subject |
 |---|---|

@@ -3,8 +3,6 @@
 This document tells you how to put the game in a page of another website. The game does not use
 an iframe. The game shows in a `<hover-game>` element on that page.
 
-The text follows ASD-STE100 Simplified Technical English.
-
 ## 1. Summary
 
 - One script tag and one element put the game on a page.

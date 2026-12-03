@@ -23,7 +23,6 @@ var servedFolders = map[string]bool{
 	"3d":         true,
 	"sounds":     true,
 	"scripts":    true,
-	"ieflyout":   true,
 	"embed":      true, // embed/hover-embed.js and its demo page (added for embedding)
 }
 
