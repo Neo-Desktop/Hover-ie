@@ -18,7 +18,7 @@ This document tells you how to publish the single-player build of Hover! on GitH
 | Single player, modern look | Yes | Yes |
 | Single player, classic (Windows 95) look | Yes | Yes |
 | Multiplayer and Local Game | Yes | No. The title screen does not show the buttons. The multiplayer addresses (`#multiplayer`, `#mp/...`, `#classic-multiplayer`, `#local-game...`) open the title screen. |
-| Classic high scores | Kept on the server, checked by the server | Kept in the browser only |
+| Classic and modern high scores | Kept on the server, checked by the server | Kept in the browser only |
 
 ## 3. Enable GitHub Pages (one time)
 
@@ -69,6 +69,8 @@ Then open `http://localhost:8000/`.
     (`serverRoutes` in `src/game/20-app.js`).
   - Classic mode does not ask the server for high scores. It keeps them in the browser
     (`src/game/22-classic-menu.js`).
+  - Modern mode does not ask the server for high scores. It keeps them in the browser
+    (`src/game/25-modern-score.js`).
 - The readable files and the usual release build do not set the value. They keep multiplayer.
 
 ## 6. Limits of GitHub Pages

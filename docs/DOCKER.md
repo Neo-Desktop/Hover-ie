@@ -166,8 +166,9 @@ The server keeps its data in the `/data` volume. Refer to [SERVER.md](SERVER.md)
 
 | File | Contents |
 |---|---|
-| `highscores.json` | The high scores. |
-| `results.json` | All finished, checked games. |
+| `highscores.json` | The classic high scores. |
+| `modern-highscores.json`, `modern-results.json` | The modern high scores and the record of all modern games. |
+| `results.json` | All finished, checked classic games. |
 | `player-key` | The key that signs the player ids. |
 
 CAUTION: Keep `player-key` secret. If you lose this file, the server makes a new key, and all

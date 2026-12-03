@@ -1,8 +1,33 @@
+<!-- This edition: the back of the score bar (25-modern-score.js). It is behind the frame, thus the
+     red trim of the dashboard shows in front of it. -->
+<div id="dash-score-back">
+    <svg width="1428" height="445" viewBox="0 -70 1428 445">
+        <defs>
+            <linearGradient id="dash-score-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2a1040"/><stop offset="1" stop-color="#14082c"/>
+            </linearGradient>
+            <filter id="dash-score-glow" x="-10%" y="-50%" width="120%" height="200%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+        </defs>
+        <path class="dash-score-body" fill="url(#dash-score-fill)" d="M 567 45 C 567 15, 575 -40, 597 -40 L 821 -40 C 843 -40, 851 15, 851 45 Z"/>
+        <path class="dash-score-trim" fill="none" stroke="#bb1a42" stroke-width="5" filter="url(#dash-score-glow)" d="M 567 45 C 567 15, 575 -40, 597 -40 L 821 -40 C 843 -40, 851 15, 851 45"/>
+    </svg>
+</div>
+
 <div id="frame"></div>
 
 <div id="dash-bottom">
     
     <div id="dash-bottom-bg"></div>
+
+    <div id="dash-score">
+        <span id="dash-score-label">Score</span>
+        <span id="dash-score-number">000,000</span>
+        <span id="dash-score-level">Lvl 1</span>
+    </div>
+    
 
     <canvas id="radar"></canvas>
     <canvas id="dash-speedcanvas"></canvas>

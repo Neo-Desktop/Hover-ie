@@ -55,8 +55,8 @@
 
         render: function () {
             this.$el.html(Hover.templates.game({
-                // This edition: classic mode counts levels past the three mazes (see onGameWon).
-                level: Hover.retro && this.options.level ? this.options.level : this.mazeIndex + 1
+                // This edition: single player counts levels past the three mazes (see onGameWon).
+                level: !this.options.gameId && this.options.level ? this.options.level : this.mazeIndex + 1
             }));
             if (this.options.mainMenu) {
                 this.$("#gameLoadingText").text("Loading..."); // the start-up room isn't a level
@@ -113,6 +113,11 @@
                     console.log("status message: " + message);
                 }, this));
             } else {
+                if (!Hover.retro && Hover.modernGameStarting) {
+                    // This edition: the modern score (25-modern-score.js). A new game asks the
+                    // high-score server for its flag positions while the maze loads.
+                    Hover.modernGameStarting(this);
+                }
                 this.game = new SinglePlayerGame({
                     domElement: this.el,
                     dimensions: dimensions,
@@ -223,7 +228,7 @@
             window.requestAnimationFrame(frameLoop);
         },
 
-        /** Multiplayer / last level / retro: back home after the message; otherwise go to the next level. */
+        /** Multiplayer: back home after the message; single player: on to the next level and maze. */
         onGameWon: function () {
             if (this.isStale()) {
                 return;
@@ -237,7 +242,6 @@
             } : null;
             this.stopGame();
             var nextMazeIndex = this.mazeIndex + 1;
-            var wasLastMaze = nextMazeIndex >= this.mazeIds.length;
             if (this.options.gameId) {
                 this.gameMessageView.showMessage(this.gameMessageView.messageTypes.MULTIPLAYER_WON, function () {
                     Hover.router.navigate("", {
@@ -270,20 +274,29 @@
                 } else {
                     this.gameMessageView.showMessage(this.gameMessageView.messageTypes.LEVEL_WON, startNextLevel);
                 }
-            } else if (wasLastMaze) {
-                this.gameMessageView.showMessage(this.gameMessageView.messageTypes.GAME_WON, function () {
-                    Hover.router.navigate("", {
-                        trigger: true
-                    });
-                });
             } else {
-                this.gameMessageView.showMessage(this.gameMessageView.messageTypes.LEVEL_WON, _.bind(function () {
+                // This edition: modern single player also plays on. The remake ended the game after
+                // the third maze; now each win goes to the next maze (back to the first after the
+                // third), the level number rises (more drones and flags, SinglePlayerGame.spawnDrones)
+                // and the score carries on (25-modern-score.js).
+                var nextModernLevel = (this.options.level || 1) + 1;
+                var startNextModernLevel = _.bind(function () {
                     var nextOptions = _.extend({}, this.options, {
-                        mazeId: this.mazeIds[nextMazeIndex],
-                        carriedItems: carriedItems
+                        mazeId: this.mazeIds[nextMazeIndex % this.mazeIds.length],
+                        level: nextModernLevel,
+                        carriedItems: carriedItems,
+                        continuing: true
                     });
+                    if (Hover.modernLevelStarting) {
+                        Hover.modernLevelStarting(nextOptions.mazeId); // the high-score server places its flags
+                    }
                     Hover.router.setCurrentView(new Hover.views.GameView(nextOptions));
-                }, this));
+                }, this);
+                if (Hover.modernLevelWon) {
+                    Hover.modernLevelWon(this, nextModernLevel, startNextModernLevel);
+                } else {
+                    this.gameMessageView.showMessage(this.gameMessageView.messageTypes.LEVEL_WON, startNextModernLevel);
+                }
             }
         },
 
@@ -314,6 +327,11 @@
                     var sameOptions = _.clone(this.options);
                     Hover.router.setCurrentView(new Hover.views.GameView(sameOptions));
                 }, this);
+                if (!Hover.retro && Hover.modernDefeat && Hover.modernDefeat(this)) {
+                    // This edition: the game ends; the game-over screen shows the score and the high
+                    // scores (25-modern-score.js).
+                    return;
+                }
                 if (Hover.retro && Hover.classicDefeat) {
                     // The 1995 game's own message (after the high-score check); Yes opens Start At.
                     Hover.audio.getSound("GAMEOVR").play();
@@ -404,6 +422,9 @@
 
         /** Stops the game, removes the document listeners and removes the view. */
         remove: function () {
+            if (Hover.modernViewRemoved) {
+                Hover.modernViewRemoved(this); // this edition: a game left part way still counts
+            }
             $(document).off("click.hoverOptions");
             this.stopListening(Hover.events);
             this.stopGame();
