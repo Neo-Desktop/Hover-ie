@@ -149,7 +149,7 @@
     // taken, a level won) and works the score out itself, refusing anything a real game couldn't do.
     // Without the server (the files hosted elsewhere) the scores are kept in this browser instead.
     var ranked = {
-        available: null, // null: not asked yet; true or false once the server has answered
+        available: Hover.settings.singlePlayerOnly ? false : null, // null: not asked yet; true or false once the server has answered (false at once without a server)
         session: null,   // this game's id on the server (null: the game isn't being checked)
         seq: 0,
         plan: null       // the server's flags for the next level to load: { mazeId, red, blue }

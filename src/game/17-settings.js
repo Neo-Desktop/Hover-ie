@@ -110,6 +110,11 @@
     // this project ships its own multiplayer server, so the game's own host is used instead (the
     // page's own origin, or the game's host when the game is embedded in another site's page).
     Hover.settings.gameServerUrl = HoverEmbed.base;
+    // Added in this edition: true when no game server is present. The single-player build for
+    // static hosting (GitHub Pages; docs/GITHUB-PAGES.md) sets window.HOVER_SINGLE_PLAYER. Then the
+    // title screen shows no multiplayer button, the multiplayer addresses go to the title screen,
+    // and classic mode keeps its high scores in this browser.
+    Hover.settings.singlePlayerOnly = window.HOVER_SINGLE_PLAYER === true;
     var hyperColorEnabled = Hover.settings.getBoolOrDefault("hyperColorEnabled", false);
 })(jQuery, Hover);
 

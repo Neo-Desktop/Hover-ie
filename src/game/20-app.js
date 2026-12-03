@@ -304,6 +304,11 @@
         route: function (route, name, callback) {
             var router = this,
                 handler = callback || this[name];
+            // This edition: without a game server (Hover.settings.singlePlayerOnly), the screens
+            // that need one go to the title screen instead.
+            if (Hover.settings.singlePlayerOnly && _.contains(this.serverRoutes, name)) {
+                handler = this.defaultRoute;
+            }
             if (handler) {
                 callback = function () {
                     var args = arguments,
@@ -322,6 +327,9 @@
         },
 
         waitingRoute: null,
+
+        /** Added in this edition: the routes that need the game server (multiplayer, local game). */
+        serverRoutes: ["multiplayer", "mpGameLink", "classicMultiplayer", "playLocalGame", "setLocalGame", "scoreboard"],
 
         afterAssets: function (run) {
             if (Hover.loader.assetsReady) {
