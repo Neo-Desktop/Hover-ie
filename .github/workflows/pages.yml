@@ -1,0 +1,65 @@
+# Makes the single-player build (tools/build -single-player) and publishes it on GitHub Pages.
+# GitHub Pages is a static host: it has no game server, so this build has no multiplayer.
+# Before the first run, set Settings > Pages > Build and deployment > Source to "GitHub Actions".
+# See docs/GITHUB_PAGES.md.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A deployment in progress is not cancelled.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/build/go.mod
+          cache-dependency-path: tools/build/go.sum
+
+      - name: Make the single-player build
+        working-directory: tools/build
+        run: go run . -single-player -out ../../out/pages
+
+      - name: Check the single-player build
+        run: |
+          set -e
+          cd out/pages
+          ls -l
+          test -f index.html
+          grep -q "HOVER_SINGLE_PLAYER=true" index.html || { echo "index.html doesn't turn off multiplayer"; exit 1; }
+          for kind in script.*.js style.*.css assets.*.pack; do
+            set -- $kind
+            [ $# -eq 1 ] && [ -f "$1" ] || { echo "expected one $kind"; exit 1; }
+            grep -q "$1" index.html || { echo "index.html doesn't name $1"; exit 1; }
+          done
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

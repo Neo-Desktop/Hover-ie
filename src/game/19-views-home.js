@@ -42,7 +42,8 @@
 
         render: function () {
             this.$el.html(Hover.templates.home({
-                showLocalGame: !!Hover.settings.getLocalGameId()
+                showLocalGame: !!Hover.settings.getLocalGameId(),
+                singlePlayerOnly: Hover.settings.singlePlayerOnly
             }));
             return this;
         },

@@ -19,6 +19,12 @@
 //
 //	cd tools/build && go run .                     writes <project>/dist
 //	go run . -root <project folder> -out <folder>
+//	go run . -single-player -out <folder>          the single-player build for static hosting
+//
+// The single-player build (-single-player) is for a static web host with no game server, such as
+// GitHub Pages (docs/GITHUB_PAGES.md). Its index.html sets window.HOVER_SINGLE_PLAYER, so the game
+// shows no multiplayer and keeps the classic high scores in the browser. It has no .gz copies,
+// because a static host does not send them.
 //
 // Shrinking uses esbuild's Go library (github.com/evanw/esbuild), downloaded by Go on first use.
 package main
@@ -75,9 +81,11 @@ var menuPictures = []string{
 	"images/ui/sprite.", "images/ui/retro.",
 }
 
+// main reads the command-line flags and makes the release build.
 func main() {
 	rootFlag := flag.String("root", "", "project folder holding index.html (default: found from here)")
 	outFlag := flag.String("out", "", "folder to write the release build to (default: <project>/dist)")
+	singlePlayerFlag := flag.Bool("single-player", false, "make the single-player build for a static host with no game server (GitHub Pages)")
 	flag.Parse()
 	log.SetFlags(0)
 
@@ -89,7 +97,7 @@ func main() {
 	if out == "" {
 		out = filepath.Join(root, "dist")
 	}
-	if err := build(root, out); err != nil {
+	if err := build(root, out, *singlePlayerFlag); err != nil {
 		log.Fatal("build: ", err)
 	}
 }
@@ -124,7 +132,9 @@ var (
 	styleTag  = regexp.MustCompile(`(?m)^[ \t]*<link href="([^"]+)" rel="stylesheet"[^>]*>[ \t]*\r?\n`)
 )
 
-func build(root, out string) error {
+// build makes the release build of the project in root and writes it to out. When singlePlayer
+// is true, it makes the single-player build for a static host (see the package comment).
+func build(root, out string, singlePlayer bool) error {
 	pageBytes, err := os.ReadFile(filepath.Join(root, "index.html"))
 	if err != nil {
 		return err
@@ -177,7 +187,7 @@ func build(root, out string) error {
 	if err != nil {
 		return err
 	}
-	html, err := buildHTML(root, page, scriptName, styleName, string(config))
+	html, err := buildHTML(root, page, scriptName, styleName, string(config), singlePlayer)
 	if err != nil {
 		return err
 	}
@@ -190,7 +200,7 @@ func build(root, out string) error {
 		if err := writeFile(filepath.Join(out, f.name), f.data); err != nil {
 			return err
 		}
-		if f.gz {
+		if f.gz && !singlePlayer {
 			if err := writeFile(filepath.Join(out, f.name+".gz"), gzipped(f.data)); err != nil {
 				return err
 			}
@@ -212,7 +222,11 @@ func build(root, out string) error {
 	}
 	removeOldBuilds(out, keep)
 
-	fmt.Printf("Hover! release build in %s\n", out)
+	if singlePlayer {
+		fmt.Printf("Hover! single-player build in %s\n", out)
+	} else {
+		fmt.Printf("Hover! release build in %s\n", out)
+	}
 	fmt.Printf("  index.html  %8s\n", size(len(html)))
 	fmt.Printf("  %s  %8s  (%s compressed; %d scripts)\n", scriptName, size(len(script)), size(len(gzipped(script))), len(scripts))
 	fmt.Printf("  %s  %8s  (%s compressed; %d style sheets)\n", styleName, size(len(style)), size(len(gzipped(style))), len(sheets))
@@ -669,7 +683,10 @@ var (
 	blankLines = regexp.MustCompile(`\n{2,}`)
 )
 
-func buildHTML(root, page, scriptName, styleName, config string) (string, error) {
+// buildHTML makes the release index.html from the readable page: it puts the site icon in the
+// page, removes the share pictures, and replaces the style-sheet and script tags with one tag for
+// each built file. When singlePlayer is true, the page also sets window.HOVER_SINGLE_PLAYER.
+func buildHTML(root, page, scriptName, styleName, config string, singlePlayer bool) (string, error) {
 	// The site icon goes inside the page; the share and tile pictures (which need a full web
 	// address to work anyway) are left out.
 	var failure error
@@ -709,7 +726,11 @@ func buildHTML(root, page, scriptName, styleName, config string) (string, error)
 			return ""
 		}
 		first = false
-		return "<script>window.HOVER_PACK=" + config + ";</script>\n<script src=\"" + scriptName + "\"></script>\n"
+		settings := "window.HOVER_PACK=" + config + ";"
+		if singlePlayer {
+			settings += "window.HOVER_SINGLE_PLAYER=true;"
+		}
+		return "<script>" + settings + "</script>\n<script src=\"" + scriptName + "\"></script>\n"
 	})
 
 	page = comment.ReplaceAllString(page, "")
