@@ -2731,12 +2731,11 @@ div#body {
 }
 
 /* This edition: only the HOVER part of the 2013 logo. The sprite's first 128 pixels (the Internet
-   Explorer logo and "a collaboration with Internet Explorer") are not shown; HOVER stays where it
-   was in the full logo. */
+   Explorer logo and "a collaboration with Internet Explorer") are not shown. */
 .modern #logo {
     position: absolute;
-    left: 130px;
-    top: -2px;
+    left: 30px;
+    top: 8px;
     background-image: url(../Images/ui/sprite.93147d77.png);
     background-position: -834px -412px;
     width: 120px;
