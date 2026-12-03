@@ -456,10 +456,6 @@ body {
     display: none
 }
 
-.mobile #footer, .iphone #footer {
-    font-size: 10px
-}
-
 @media all and (max-width: 320px) {
     #upgradeContent {
         -webkit-transform: scale(0.5);
@@ -3537,84 +3533,61 @@ div#body {
     cursor: pointer
 }
 
-#homeTwitter {
+/*
+ * This edition: the GitHub link (repository name, stars, forks) in place of the 2013 Tweet and Share
+ * sprites. It copies their look: small bold capitals, lavender with a pink glow, orange on hover.
+ */
+#homeGithub {
     position: absolute;
-    right: 130px;
-    top: -353px;
-    width: 118px;
-    height: 72px;
+    right: 60px;
+    top: -335px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #e4d6ff;
+    font-family: proxima-nova;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: .5px;
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    text-shadow: 0 0 6px rgba(255, 60, 200, .9), 0 0 14px rgba(200, 80, 255, .6);
+    -webkit-transition: color 150ms;
+    transition: color 150ms;
     cursor: pointer
 }
 
-#homeTwitter:before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -278px -953px;
-    width: 118px;
-    height: 72px
+#homeGithub svg {
+    flex: none;
+    -webkit-filter: drop-shadow(0 0 4px rgba(255, 60, 200, .9)) drop-shadow(0 0 10px rgba(200, 80, 255, .6));
+    filter: drop-shadow(0 0 4px rgba(255, 60, 200, .9)) drop-shadow(0 0 10px rgba(200, 80, 255, .6))
 }
 
-#homeTwitter:after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -158px -953px;
-    width: 118px;
-    height: 72px;
-    opacity: 0
+#homeGithub:hover {
+    color: #ffa200;
+    text-shadow: 0 0 6px rgba(225, 190, 255, .9), 0 0 14px rgba(200, 160, 255, .6)
 }
 
-#homeTwitter:hover:before {
-    opacity: 0
+#homeGithub:hover svg {
+    -webkit-filter: drop-shadow(0 0 4px rgba(225, 190, 255, .9)) drop-shadow(0 0 10px rgba(200, 160, 255, .6));
+    filter: drop-shadow(0 0 4px rgba(225, 190, 255, .9)) drop-shadow(0 0 10px rgba(200, 160, 255, .6))
 }
 
-#homeTwitter:hover:after {
-    opacity: 1
+#homeGithub .homeGithubName {
+    margin-left: -6px
 }
 
-#homeFacebook {
-    position: absolute;
-    right: 45px;
-    top: -358px;
-    width: 119px;
-    height: 70px;
-    cursor: pointer
+#homeGithub .homeGithubStats {
+    display: flex;
+    gap: 12px
 }
 
-#homeFacebook:before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -519px -953px;
-    width: 119px;
-    height: 70px
-}
-
-#homeFacebook:after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    background-image: url(../Images/ui/sprite.93147d77.png);
-    background-position: -398px -953px;
-    width: 119px;
-    height: 71px;
-    opacity: 0
-}
-
-#homeFacebook:hover:before {
-    opacity: 0
-}
-
-#homeFacebook:hover:after {
-    opacity: 1
+#homeGithub .homeGithubStat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px
 }
 
 @media all and (max-height: 800px) {
@@ -3631,42 +3604,6 @@ div#body {
         left: 50%;
         top: 65%
     }
-}
-
-#footer {
-    position: absolute;
-    bottom: 10px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    color: #ccc;
-    font-size: 12px
-}
-
-#footer > li {
-    display: inline;
-    list-style: none;
-    margin: 0 10px
-}
-
-.footerLink {
-    color: #ccc;
-    text-decoration: none
-}
-
-.footerLink:hover {
-    color: #fff
-}
-
-/* This edition: the GitHub link, with GitHub's mark in front of it. */
-.footerGithub {
-    display: inline-flex;
-    align-items: center
-}
-
-.footerGithubMark {
-    margin-right: 6px;
-    flex: none
 }
 
 #customizeView {

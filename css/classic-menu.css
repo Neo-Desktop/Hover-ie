@@ -853,16 +853,6 @@
     image-rendering: pixelated
 }
 
-/* The classic window now fills the screen (21-fit-to-screen.js); the page footer would sit on it. */
-.view-retro #footer {
-    display: none
-}
-
-/* Embedded on another site (embed/hover-embed.js): no page footer. */
-.hover-embedded #footer {
-    display: none
-}
-
 /*
  * Classic level loading (this edition): the game window stays on screen while a level loads, and
  * its view shows "Loading Level N..." with the Windows 95 hourglass. #gameLoading is moved into the
