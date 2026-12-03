@@ -2734,8 +2734,8 @@ div#body {
    Explorer logo and "a collaboration with Internet Explorer") are not shown. */
 .modern #logo {
     position: absolute;
-    left: 30px;
-    top: 8px;
+    left: 80px;
+    top: 3px;
     background-image: url(../Images/ui/sprite.93147d77.png);
     background-position: -834px -412px;
     width: 120px;
